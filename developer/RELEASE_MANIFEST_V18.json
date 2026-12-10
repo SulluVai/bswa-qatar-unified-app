@@ -1,0 +1,37 @@
+{
+  "product": "BSWA Qatar Unified App",
+  "release": "V18",
+  "firebaseProjectId": "bswa-a739f",
+  "generatedOn": "2026-11-23",
+  "firebaseLiveTested": false,
+  "files": {
+    "public/index.html": {
+      "bytes": 1538626,
+      "sha256": "87b9f0f757475ae265075f226fcd5f56a19087a7118bef43ef5c274965173596"
+    },
+    "public/cloud-runtime.mjs": {
+      "bytes": 49784,
+      "sha256": "f9c42e1db66cab441664d0d89fff3c2fac4b93f872f4f5baed6050e0d4d61fcb"
+    },
+    "public/hub-cloud-bridge.js": {
+      "bytes": 11612,
+      "sha256": "74117ea3e1494437020d7e414b2c5d49d90aa18e42b4fb62a48aa24fe8f00068"
+    },
+    "public/sw.js": {
+      "bytes": 1590,
+      "sha256": "4bbbbf371e7cd7bf91a5456f1e4f8109ad425d9f3706846442727baa56b4bc23"
+    },
+    "firestore.rules": {
+      "bytes": 15156,
+      "sha256": "2d43a8ba0ee49e20c65342246d113a7afc8e7b550318d7b2d8103a5527d8a3cf"
+    },
+    "developer/BSWA_Unit_Module_Source_V18.html": {
+      "bytes": 628954,
+      "sha256": "93fc116478945720a2777b996d3aa11a0d2082b09ac720128bd0d17e07a9af86"
+    },
+    "developer/BSWA_Personal_Report_Module_Source_V18.html": {
+      "bytes": 375443,
+      "sha256": "f12a2971480f80fbe71125f8cd8ab54f63fc6d774e69bfc92a8ab856b7c21056"
+    }
+  }
+}

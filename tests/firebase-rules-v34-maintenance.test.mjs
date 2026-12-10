@@ -1,0 +1,23 @@
+/* Run exclusively using the demo Firestore emulator. */
+import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
+import {doc,setDoc,getDoc,writeBatch,serverTimestamp,updateDoc,deleteDoc} from 'firebase/firestore';
+import {readFileSync} from 'node:fs';
+import {nextMaintenance,ROSTER} from '../public/v34-maintenance-core.mjs';
+import {createFinance,transitionFinance} from '../public/finance-v33-core.mjs';
+if(!process.env.FIRESTORE_EMULATOR_HOST)throw Error('Use the isolated demo-bswa-v33 Firestore emulator only.');
+const projectId='demo-bswa-v33',env=await initializeTestEnvironment({projectId,firestore:{rules:readFileSync(new URL('../firestore.rules',import.meta.url),'utf8')}});
+const adb=env.authenticatedContext('a').firestore(),rdb=env.authenticatedContext('r').firestore(),cdb=env.authenticatedContext('c').firestore();const at=()=>serverTimestamp();let n=0;const id=()=>String(++n).padStart(32,'0');
+const members={c:'Council'},actor={uid:'r',name:'Requester',canSubmit:true,council:false,admin:false};
+const config=d=>doc(d,'configuration','v34Maintenance');const log=(d,i)=>doc(d,'v34MaintenanceLog',i);const txref=(d,i)=>doc(d,'financeV33Transactions',i);const rr=d=>doc(d,'unitData','wakra-a','items','roster');
+let ms={};
+async function state(action,params={},database=adb,allowed=true){const event=id(),uid=database===adb?'a':'r',m=nextMaintenance(ms,{action,...params},uid,event,at()),b=writeBatch(database);b.set(config(database),m);b.set(log(database,event),m);await (allowed?assertSucceeds(b.commit()):assertFails(b.commit()));if(allowed)ms=(await getDoc(config(adb))).data();return event;}
+async function income(seq,epoch,expected=true){const i=id(),entry=createFinance({unit:'wakra-a',type:'income',details:{date:'2026-12-08',amount:10,category:'অন্যান্য',description:'Synthetic test'},requestedApprovers:[],receiptYear:'2026',receiptSequence:seq,actor,council:members,at:at(),eventId:id()});if(epoch)entry.epoch=epoch;const b=writeBatch(rdb);b.set(txref(rdb,i),entry);b.set(doc(rdb,'financeV33Counters','2026|wakra-a'),{seq,lastId:i,updatedAt:at()});await (expected?assertSucceeds(b.commit()):assertFails(b.commit()));return i;}
+function rosterRow(uid,rev,epoch=''){return {key:ROSTER,payload:'[]',revision:rev,deleted:false,updatedAt:at(),updatedBy:uid,...(epoch?{rosterEpoch:epoch}:{})};}
+try{
+ await env.clearFirestore();await env.withSecurityRulesDisabled(async ctx=>{const db=ctx.firestore();for(const [uid,username,role] of [['a','Admin','admin'],['r','Requester','editor'],['c','Council','editor']])await setDoc(doc(db,'accounts',uid),{username,role,access:{unit:'edit',units:['wakra-a','main'],monthly:'edit'}});await setDoc(doc(db,'configuration','financeV33'),{active:true,floors:{},startedAt:at(),startedBy:'a'});await setDoc(doc(db,'configuration','financeCouncil'),{members,updatedAt:at(),updatedBy:'a'});});
+ const initial=await income(1,'');await assertSucceeds(setDoc(rr(rdb),rosterRow('r',1)));await state('lock',{allLocked:true,financeLocked:true},rdb,false);
+ const lockId=await state('lock',{allLocked:true,financeLocked:true});await assertFails(deleteDoc(log(adb,lockId)));await assertFails(updateDoc(config(adb),{financeLocked:false}));await income(2,'',false);await assertFails(setDoc(rr(rdb),rosterRow('r',2)));await assertFails(setDoc(doc(rdb,'personalData','r','items','monthly'),{key:'test',payload:'{}',deleted:false,revision:1,updatedBy:'r',updatedAt:at()}));
+ const finEpoch=await state('finance-reset',{scope:'all',count:1});const before=(await getDoc(rr(adb))).data();const event=id(),next=nextMaintenance(ms,{action:'roster-archive',scope:'wakra-a',count:1},'a',event,at()),batch=writeBatch(adb);batch.set(config(adb),next);batch.set(log(adb,event),next);batch.set(rr(adb),rosterRow('a',before.revision+1,event));await assertSucceeds(batch.commit());ms=(await getDoc(config(adb))).data();
+ await state('lock',{allLocked:false,financeLocked:false});await income(2,'',false);const newId=await income(2,finEpoch);const archived=(await getDoc(txref(adb,initial))).data();const admin={uid:'a',name:'Admin',admin:true,canSubmit:true,council:false};await assertFails(setDoc(txref(adb,initial),transitionFinance(archived,{action:'delete',reason:'Blocked archive mutation'},admin,members,at(),id())));await assertSucceeds(getDoc(txref(adb,newId)));await assertFails(setDoc(rr(rdb),rosterRow('r',3)));await assertSucceeds(setDoc(rr(rdb),rosterRow('r',3,event)));await assertFails(setDoc(log(rdb,id()),{arbitrary:true}));
+ console.log('PASS V34 server locks, admin-only atomic audit, finance epoch and preserved sequence, archive immutability, stale roster rejection and new roster writes');
+}finally{await env.cleanup()}

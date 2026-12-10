@@ -1,0 +1,212 @@
+{
+  "release": "V25",
+  "base": "V24",
+  "projectId": "bswa-a739f",
+  "deployment": "hosting only",
+  "files": [
+    {
+      "path": ".firebaserc",
+      "sha256": "706520e1503e348d67b5d3fbd0365b3cb3a5fb96b3a26585433050409aa95141"
+    },
+    {
+      "path": ".firebaserc.example",
+      "sha256": "cfaecc6f1ccac4151bbf3ddadde8eebd718b0ff18db7989096fe7267e6198eb5"
+    },
+    {
+      "path": "ARCHIVED_CHANGELOG_V16.md",
+      "sha256": "474421a1d637c57ccd017c2e05c6c04232e4d0a01d8c19f46def4fd9777959f8"
+    },
+    {
+      "path": "ARCHIVED_CHANGELOG_V17.md",
+      "sha256": "989bec2b79e3291560c002c6ef2154644d9fdbaff47876d8f37574a0fb60b933"
+    },
+    {
+      "path": "ARCHIVED_CHANGELOG_V18.md",
+      "sha256": "37e90efd24e6a48cb86b82f5c7ea094e552f7ce8f4a575f9bd276c190bd31a1c"
+    },
+    {
+      "path": "ARCHIVED_QA_STATUS_V18.md",
+      "sha256": "bf57d6024933ad368ca7987a6a979ec475f6ca1b69c18ff7d9a825359997ee03"
+    },
+    {
+      "path": "ARCHIVED_QA_V16.md",
+      "sha256": "0fdb40597d0d4ae0a682a98006fec82d27e0175faecb2d5e3b85de814e18614e"
+    },
+    {
+      "path": "ARCHIVED_QA_V17.md",
+      "sha256": "0b13c5505060c6595570cd567521fa345f5a5f8f9099eb618358ff105890a494"
+    },
+    {
+      "path": "ARCHIVED_README_UPDATE_V16.md",
+      "sha256": "f9c4f4019769c648fdcadd27d915e432f0f8ea2cc82fd637aa0922e40ed32fdc"
+    },
+    {
+      "path": "ARCHIVED_README_UPDATE_V17.md",
+      "sha256": "9613813510081d0c2f9e17a71f6fb4b6316a5d01d466261137ffd36f8617c6a4"
+    },
+    {
+      "path": "ARCHIVED_README_UPDATE_V18.md",
+      "sha256": "736bf39ab192178b622781a9619f62d78d7b00ac055490ab697ef33c0fd1af4a"
+    },
+    {
+      "path": "CHANGELOG_V19.md",
+      "sha256": "8cbed9ce6a7624c1b9e16b898a4bcafca342be2d940f93b064a0500d7feaf82b"
+    },
+    {
+      "path": "CHANGELOG_V20.md",
+      "sha256": "379da1674578a8775e941b72f5d18b02dec498dcff90409924d09134e04d8fc1"
+    },
+    {
+      "path": "CHANGELOG_V21.md",
+      "sha256": "07d5bce0239dffe01ef6900b49b88178e17baf667aa49c97989e786e7a631796"
+    },
+    {
+      "path": "CHANGELOG_V23.md",
+      "sha256": "280ef308b85c4c7198711ffbbf8a0c9b2581d693fe98f72758081c09c04d2b10"
+    },
+    {
+      "path": "CHANGELOG_V24.md",
+      "sha256": "7f7df68c91c2fc238fd524629b6383f039f04cef76c2d1ba5b5fb6428055da5b"
+    },
+    {
+      "path": "CHANGELOG_V25.md",
+      "sha256": "b06c92a4cc59fba6ce5505e4230246abb345c990bf27508de3a79df26bbdc0df"
+    },
+    {
+      "path": "QA_STATUS_V19.md",
+      "sha256": "6ef9f0912547fdcd4e4bd244f1be33363a7ff765c04f38d8c92b723c65a867c0"
+    },
+    {
+      "path": "README_DEPLOY_V19.md",
+      "sha256": "c2f858d592b8ed70e94d2269503087e8ca973c4888aa83c86be2260bf15e6052"
+    },
+    {
+      "path": "README_UPDATE_V20.md",
+      "sha256": "9de5b1a13bbe81ad20b9d5fc1ce39ff078af910d330c05f154f454ab8542de9c"
+    },
+    {
+      "path": "README_UPDATE_V21.md",
+      "sha256": "12d30b1fb331aea59d8ac2104a141a00642bdf9b87bb2256702f716f0e92d72d"
+    },
+    {
+      "path": "README_UPDATE_V22.md",
+      "sha256": "721a70b57d343e3a7a66c40966beaeebecd5af363862fb6a489d751522762afd"
+    },
+    {
+      "path": "README_UPDATE_V23.md",
+      "sha256": "469c6a4420db5173609f752c539e124e099ce3f100f5592e53a5a151d0860f36"
+    },
+    {
+      "path": "README_UPDATE_V24.md",
+      "sha256": "52164641adaaa734854d77b426590c42b6697243bf0c3c375099370d480b9c55"
+    },
+    {
+      "path": "README_UPDATE_V25.md",
+      "sha256": "be049ecc978ee1c9f5866c9591c1c15f150f5ec97f9362adc210da60ad8dfefb"
+    },
+    {
+      "path": "TRANSLATION_AUDIT_V23.md",
+      "sha256": "a1666fcffcf8c7ef15a6c0f98924c813e4599a77de00104958370944575d2e25"
+    },
+    {
+      "path": "developer/ARCHIVED_BACKUP_AUDIT_V16.md",
+      "sha256": "622743146d2107d12f11171fa897b9a7513a9fe78e052914c48ff08fd3231f49"
+    },
+    {
+      "path": "developer/ARCHIVED_RELEASE_MANIFEST_V16.json",
+      "sha256": "b8c671435f75a4316700c0b9eaf892f910636a9808501d2a27716964179d07a7"
+    },
+    {
+      "path": "developer/BSWA_Personal_Report_Module_Source_V25.html",
+      "sha256": "d59cc8c9ba07e95af951f77ed03438e4d54ff13af042599a9772330d734b9d4e"
+    },
+    {
+      "path": "developer/BSWA_Unit_Module_Source_V24.html",
+      "sha256": "da3ca513b3b1f18e56a7ec01f15c4608ea0cde79879e0ae846834e23f45a3ace"
+    },
+    {
+      "path": "developer/BSWA_Unit_People_Excel_Template_V19.xlsx",
+      "sha256": "98b4f4b52971dc5c0aa756d49af3f9d73a84b22376667680fb01485c6c326de0"
+    },
+    {
+      "path": "firebase.json",
+      "sha256": "1539413ece51c3956e3a34eba43ef80051bf60da9d7c0b3666a7bdf2e519cda9"
+    },
+    {
+      "path": "firestore.rules",
+      "sha256": "fc082da7367c4c03e80fda99c3e1cbe4d4d043f079882cdc45ff694bb123ee65"
+    },
+    {
+      "path": "public/admin-backup.mjs",
+      "sha256": "e3e4c700c541820f015cf1ec26d2068469566c37b6d2f62847fe08289017349c"
+    },
+    {
+      "path": "public/cloud-runtime.mjs",
+      "sha256": "8f22b076c3bfbcea58f603e42b0da7d5d0738d26facfef2f53d03767af2ca440"
+    },
+    {
+      "path": "public/firebase-config.js",
+      "sha256": "c2aa240d97d691222f7fffa355b5daff1ebbcd417b1df197b0d3d6566188074b"
+    },
+    {
+      "path": "public/hub-cloud-bridge.js",
+      "sha256": "cbd399c791c702e91b07538ddd43179c6f9c336a092e385d00410ce58c3c6e7b"
+    },
+    {
+      "path": "public/index.html",
+      "sha256": "8fd5b93180d712e25a860ce6c68ad664d78d165f467bdebaa9083b64b947dc79"
+    },
+    {
+      "path": "public/shared-report.html",
+      "sha256": "53aa0be9abc3e68bff2c2daad45a1d6fa2ecf121525bd00c659904b22ca7b361"
+    },
+    {
+      "path": "public/sw.js",
+      "sha256": "d52e82d075bf89849e7173e85708976961265f617d0603d588fa810f159c27a2"
+    },
+    {
+      "path": "tests/archived/README.md",
+      "sha256": "c09a376e434a9734e7ee99f9697371030b03d3f1b489ae87e89d46875f6267bc"
+    },
+    {
+      "path": "tests/archived/receipt_hotfix_v17.cjs",
+      "sha256": "09b4ed8883990c3c53bdd0111248ff14bdb47e8ba8cb053d03e3455aec8562d2"
+    },
+    {
+      "path": "tests/archived/regression_v14.cjs",
+      "sha256": "d5330403aeae2b4bc1d5039bc0be90e03be63d2bc474202a887ad6d5897c7152"
+    },
+    {
+      "path": "tests/archived/regression_v15.cjs",
+      "sha256": "e4b7f911d2c39df492c31b1ffefed31683b40b0684a7347264baeadd87595c53"
+    },
+    {
+      "path": "tests/archived/regression_v17_browser.py",
+      "sha256": "66599a972f513b99bd0d0bab6ca67a9dd02fa911e0f714977a01f16d8d0994a6"
+    },
+    {
+      "path": "tests/archived/smoke_guest.py",
+      "sha256": "1cce4429b24c1da0984f22ef34e0301041afcc332cecb8546cd3121f1a9f4372"
+    },
+    {
+      "path": "tests/receipt_sequence_v18.cjs",
+      "sha256": "4d58f285620d4b9651a0268f36b934f7a3acd6c0dbb10cda628a3bfd54ba08bd"
+    },
+    {
+      "path": "tests/regression_v18_browser.py",
+      "sha256": "fb896ead491a08cf96e7d35b1772a1c392ce34be296546b98974e69bf0c0cf01"
+    },
+    {
+      "path": "tests/regression_v19_browser.py",
+      "sha256": "c965de5c45b7a0d900696458735b84eb9f37b4f5ce5c69ff6d743c30bc013b55"
+    },
+    {
+      "path": "tests/username_v18.cjs",
+      "sha256": "50307fe688da05569fbcdfe3a0353fc6f307171fb76725f944824478d09f87bf"
+    },
+    {
+      "path": "tests/v24_access_regression.cjs",
+      "sha256": "290e2a098145222ad75f4b3af4c6d8e83ec8d3df031c82ac1fa7c0a1f878d64a"
+    }
+  ]
+}

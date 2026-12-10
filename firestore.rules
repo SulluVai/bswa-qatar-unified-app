@@ -1,0 +1,510 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /v34FinanceRecoveryLog/{id} { allow read: if admin(); allow write: if false; }
+    function signed() { return request.auth != null; }
+    function v34Path() { return /databases/$(database)/documents/configuration/v34Maintenance; }
+    function v34State() { let p = v34Path(); return exists(p) ? get(p).data : {}; }
+    function v34GeneralWrite() { return !v34State().get('allLocked',false) || admin(); }
+    function v34FinanceWrite() { let m = v34State(); return !m.get('allLocked',false) && !m.get('financeLocked',false); }
+    function v34FinanceEpoch(d) { return d.get('epoch','') == v34State().get('financeEpoch',''); }
+    function v34FinanceCurrent(d) { return d.get('epoch','') == v34State().get('financeEpoch',''); }
+    function v34Roster(d) { return !d.key.matches('.*::ROSTER$') || d.get('rosterEpoch','') == (existsAfter(v34Path()) ? getAfter(v34Path()).data.get('rosterEpoch','') : ''); }
+    function v34LogPath(id) { return /databases/$(database)/documents/v34MaintenanceLog/$(id); }
+    function v34Valid(m) {
+      return m.keys().hasOnly(['allLocked','financeLocked','financeEpoch','financeResetAt','rosterEpoch','rosterResetAt','updatedBy','updatedAt','eventId','action','scope','count'])
+        && m.keys().size()==12 && m.allLocked is bool && m.financeLocked is bool
+        && m.financeEpoch is string && m.rosterEpoch is string
+        && (m.financeResetAt == null || m.financeResetAt is timestamp) && (m.rosterResetAt == null || m.rosterResetAt is timestamp)
+        && m.updatedBy==request.auth.uid && m.updatedAt==request.time && m.eventId.matches('^[a-f0-9]{32}$')
+        && m.action in ['lock','finance-reset','roster-archive','roster-deactivate','roster-transfer'] && m.scope is string && m.scope.size()<=140 && m.count is int && m.count>=0
+        && !exists(v34LogPath(m.eventId)) && getAfter(v34LogPath(m.eventId)).data==m;
+    }
+    function v34Transition(b,m) {
+      let financeChanged = m.financeEpoch != b.get('financeEpoch','');
+      let rosterChanged = m.rosterEpoch != b.get('rosterEpoch','');
+      return (financeChanged ? (m.action=='finance-reset' && b.get('financeLocked',false) && m.financeLocked && m.financeEpoch==m.eventId && m.financeResetAt==request.time && !rosterChanged) : m.financeResetAt==b.get('financeResetAt',null))
+        && (rosterChanged ? (m.action in ['roster-archive','roster-deactivate','roster-transfer'] && b.get('allLocked',false) && m.allLocked && m.rosterEpoch==m.eventId && m.rosterResetAt==request.time && !financeChanged) : m.rosterResetAt==b.get('rosterResetAt',null))
+        && (m.action=='lock' ? (!financeChanged && !rosterChanged) : (financeChanged || rosterChanged));
+    }
+    match /configuration/v34Maintenance {
+      allow get: if signed(); allow list: if admin();
+      allow create: if admin() && v34Valid(request.resource.data) && v34Transition({},request.resource.data);
+      allow update: if admin() && v34Valid(request.resource.data) && v34Transition(resource.data,request.resource.data);
+      allow delete: if false;
+    }
+    match /v34MaintenanceLog/{id} {
+      allow read: if admin();
+      allow create: if admin() && getAfter(v34Path()).data.eventId==id && getAfter(v34Path()).data==request.resource.data && request.resource.data.updatedAt==request.time;
+      allow update, delete: if false;
+    }
+
+    function self(uid) { return signed() && request.auth.uid == uid; }
+    function accountPath() { return /databases/$(database)/documents/accounts/$(request.auth.uid); }
+    function admin() { return signed() && exists(accountPath()) && get(accountPath()).data.role == 'admin'; }
+    function modeEdit(kind) {
+      return signed() && exists(accountPath()) && get(accountPath()).data.access[kind] == 'edit' && get(accountPath()).data.role != 'viewer';
+    }
+    // V24: per-unit permissions take precedence over older global/unit-list access.
+    // No permissions are inherited for a unit absent from an explicit map.
+    function unitMode(unit) {
+      let a = get(accountPath()).data.access;
+      return 'unitPermissions' in a
+        ? (unit in a.unitPermissions ? a.unitPermissions[unit] : 'none')
+        : ((unit in a.units || '*' in a.units) ? a.unit : 'none');
+    }
+    function unitAllowed(unit,edit) {
+      return admin() || (signed() && exists(accountPath())
+        && (unitMode(unit) == 'view' || unitMode(unit) == 'edit')
+        && (!edit || (unitMode(unit) == 'edit' && get(accountPath()).data.role != 'viewer')));
+    }
+    function personalAllowed(uid,edit) {
+      return admin() || (self(uid) && (!edit || modeEdit('monthly')));
+    }
+    function profileFields() {
+      return ['fullName','englishName','firstName','lastName','fatherName','childName','phone','email','address',
+        'bloodGroup','occupation','institution','classLevel','department','studyLevel','organization',
+        'designation','workDepartment','workLocation','notes','category','unitId'];
+    }
+    function validProfile(d) {
+      return d is map && d.keys().hasOnly(profileFields())
+        && (!('bloodGroup' in d) || d.bloodGroup in ['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']);
+    }
+    function validRecord(d) {
+      return d.keys().hasAll(['key','payload','deleted','revision','updatedBy','updatedAt'])
+        && d.keys().hasOnly(['key','payload','deleted','revision','updatedBy','updatedAt','rosterEpoch']) && (!('rosterEpoch' in d) || (d.key.matches('.*::ROSTER$') && d.rosterEpoch is string))
+        && d.key is string && d.key.size() <= 240 && d.key.size() > 0
+        && d.payload is string && d.payload.size() <= 330000
+        && d.deleted is bool && d.revision is int
+        && d.updatedBy == request.auth.uid && d.updatedAt == request.time;
+    }
+    function newRecord(d) { return validRecord(d) && d.revision == 1; }
+    function nextRecord(before,after) {
+      return validRecord(after) && after.key == before.key && after.revision == before.revision + 1;
+    }
+    match /accounts/{uid} {
+      allow get: if self(uid) || admin();
+      allow list: if admin();
+      allow create: if v34GeneralWrite() && self(uid)
+        && request.resource.data.keys().hasOnly(['uid','username','email','role','access','personId','details','detailsRev','createdAt','updatedAt'])
+        && request.resource.data.keys().hasAll(['uid','username','email','role','access','personId','details','detailsRev','createdAt','updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.username is string
+        && request.resource.data.role == 'editor'
+        && request.resource.data.access == {'monthly':'edit','unit':'none','units':[]}
+        && request.resource.data.personId == ''
+        && request.resource.data.details == {}
+        && request.resource.data.detailsRev == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if v34GeneralWrite() && (admin() || (self(uid) && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['details','detailsRev','updatedAt'])
+          && validProfile(request.resource.data.details)
+          && request.resource.data.detailsRev == resource.data.detailsRev + 1
+          && request.resource.data.updatedAt == request.time)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['username','updatedAt'])
+          && request.resource.data.username is string
+          && request.resource.data.username.matches('^[a-z0-9][a-z0-9._-]{2,31}$')
+          && exists(/databases/$(database)/documents/configuration/usernameRegistry)
+          && get(/databases/$(database)/documents/configuration/usernameRegistry).data.ready == true
+          && getAfter(/databases/$(database)/documents/usernameClaims/$(request.resource.data.username)).data.uid == uid
+          && request.resource.data.updatedAt == request.time)
+      )));
+      allow delete: if false;
+    }
+
+    // V18 username reservations enforce uniqueness atomically. This collection
+    // contains only an opaque Auth UID and username, never contact/member data.
+    match /usernameClaims/{name} {
+      allow get: if signed();
+      allow list: if admin();
+      allow create: if v34GeneralWrite() && signed()
+        && name.matches('^[a-z0-9][a-z0-9._-]{2,31}$')
+        && request.resource.data.keys().hasOnly(['uid','username','createdAt'])
+        && request.resource.data.keys().hasAll(['uid','username','createdAt'])
+        && request.resource.data.username == name
+        && request.resource.data.createdAt == request.time
+        && ((request.resource.data.uid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/accounts/$(request.auth.uid)).data.username == name)
+          || (admin() && exists(/databases/$(database)/documents/accounts/$(request.resource.data.uid))
+            && get(/databases/$(database)/documents/accounts/$(request.resource.data.uid)).data.username == name));
+      allow update: if false;
+      allow delete: if v34GeneralWrite() && signed() && resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/accounts/$(request.auth.uid)).data.username != name;
+    }
+    // V13: authoritative profile fields for accounts linked to Membership Directory.
+    // Unit responsibility and access policy are never changed through member profiles.
+    function validLinkedMember(personId,d) {
+      return d.keys().hasAll(['personId','ownerUid','unitId','fields','revision','updatedBy','updatedAt'])
+        && d.keys().hasOnly(['personId','ownerUid','unitId','fields','revision','updatedBy','updatedAt'])
+        && d.personId == personId && d.personId is string && d.personId.size() <= 180
+        && d.ownerUid is string && d.unitId is string && d.unitId.size() <= 100
+        && validProfile(d.fields) && d.fields.unitId == d.unitId && d.revision is int && d.revision > 0
+        && d.updatedBy == request.auth.uid && d.updatedAt == request.time;
+    }
+    function linkedSelf(personId,ownerUid) {
+      return signed() && request.auth.uid == ownerUid && exists(accountPath())
+        && get(accountPath()).data.personId == personId;
+    }
+    match /memberProfiles/{personId} {
+      // A previously linked V12 user may read their own not-yet-created canonical doc.
+      allow get: if admin() || linkedSelf(personId,request.auth.uid) || (signed() &&
+        (resource.data.ownerUid == request.auth.uid || unitAllowed(resource.data.unitId,false)));
+      allow list: if admin() || (signed() &&
+        (resource.data.ownerUid == request.auth.uid || unitAllowed(resource.data.unitId,false)));
+      allow create: if v34GeneralWrite() && (admin() || linkedSelf(personId,request.resource.data.ownerUid))
+        && validLinkedMember(personId,request.resource.data)
+        && request.resource.data.revision == 1;
+      allow update: if v34GeneralWrite() && (admin() || linkedSelf(personId,resource.data.ownerUid)
+        || unitAllowed(resource.data.unitId,true))
+        && validLinkedMember(personId,request.resource.data)
+        && request.resource.data.revision == resource.data.revision + 1
+        && (admin() || (request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.unitId == resource.data.unitId));
+      allow delete: if false;
+    }
+    match /configuration/{id} {
+      allow get: if id == 'guest' || signed();
+      allow list: if admin();
+      allow create, update: if admin() && !(id in ['financeV33','financeCouncil','calendarHolidayOverrides','v34Maintenance']);
+      allow delete: if false;
+    }
+    match /personalData/{owner}/items/{id} {
+      allow get, list: if personalAllowed(owner,false);
+      allow create: if v34GeneralWrite() && personalAllowed(owner,true) && newRecord(request.resource.data);
+      allow update: if v34GeneralWrite() && personalAllowed(owner,true) && nextRecord(resource.data, request.resource.data);
+      allow delete: if false;
+    }
+    // V33 public holiday exceptions; only authenticated administrators may change them.
+    match /configuration/calendarHolidayOverrides {
+      allow get: if true;
+      allow list: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['overrides','updatedBy','updatedAt'])
+        && request.resource.data.overrides is map && request.resource.data.overrides.size() <= 1000
+        && request.resource.data.updatedBy == request.auth.uid && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+    // V33 finance rule optimization 2: atomic transaction and primary counter share validation.
+    // Requires emulator verification before production deployment.
+    // V33: explicit Admin-verified council membership, independent of self-editable profile fields.
+    function financeSetupPath() { return /databases/$(database)/documents/configuration/financeV33; }
+    function councilPath() { return /databases/$(database)/documents/configuration/financeCouncil; }
+    function financeActive() { let p = financeSetupPath(); return exists(p) && get(p).data.active == true; }
+    function councilMembers() { return get(councilPath()).data.members; }
+    function council() { let p = councilPath(); return signed() && exists(accountPath()) && exists(p) && request.auth.uid in get(p).data.members; }
+    function financeActorName() { let p = councilPath(); let uid = request.auth.uid; return exists(p) && uid in get(p).data.members ? get(p).data.members[uid] : get(accountPath()).data.username; }
+    function financeRecipients(ids,required) { return ids is list && ids.size() <= 100 && ids.toSet().size() == ids.size() && (!required || ids.size() > 0) && (ids.size() == 0 || (exists(councilPath()) && ids.hasOnly(councilMembers().keys()))); }
+    function financeTransfer(t) { return t.type == 'expense' && t.unitId != 'main' && t.details.category == 'ঊর্ধ্বতন এয়ানত'; }
+    function financeDetails(d,t) {
+      return d is map && d.keys().size() == 11 && d.keys().hasOnly(['date','amountMinor','category','description','personId','party','collectionMonth','method','reference','notes','paid'])
+        && d.date is string && d.date.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && d.amountMinor is int && d.amountMinor > 0 && d.amountMinor <= 99999999900
+        && d.category in (t.type == 'income' ? ['জনশক্তি এয়ানত','শুভাকাঙ্খী এয়ানত','ঊর্ধ্বতন এয়ানত (প্রদান)','বিবিধ আয়','অন্যান্য'] : ['ঊর্ধ্বতন এয়ানত','প্রোগ্রাম ব্যয়','যাতায়াত','উপকরণ','অন্যান্য ব্যয়'])
+        && d.description is string && d.description.size() >= 2 && d.description.size() <= 180
+        && d.personId is string && d.personId.size() <= 180 && (t.type == 'income' || d.personId == '')
+        && d.party is string && d.party.size() <= 120 && d.collectionMonth is string && (d.collectionMonth == '' || d.collectionMonth.matches('^[0-9]{4}-(0[1-9]|1[0-2])$'))
+        && d.method in ['নগদ','ব্যাংক','অন্যান্য'] && d.reference is string && d.reference.size() <= 100 && d.notes is string && d.notes.size() <= 1000 && d.paid is bool && (t.type != 'income' || d.paid == true);
+    }
+    function financeShape(d) {
+      return d.keys().size() == (('epoch' in d) ? 23 : 22) && (!('epoch' in d) || d.epoch is string) && d.keys().hasOnly(['epoch','unitId','type','requesterUid','requesterName','createdAt','updatedAt','revision','receiptYear','receiptSequence','mirrorSequence','isUpstream','details','status','requestedApprovers','notifyUids','approvedBy','approvedName','approvedAt','lastAction','lastReason','lastEventId','history'])
+        && d.unitId is string && d.unitId.matches('^[a-z0-9-]{1,60}$') && d.type in ['income','expense']
+        && d.requesterUid is string && d.requesterName is string && d.requesterName.size() <= 160
+        && d.createdAt is timestamp && d.updatedAt == request.time && d.revision is int && d.revision > 0 && d.revision <= 80
+        && d.receiptYear is string && d.receiptYear.matches('^[0-9]{4}$') && d.receiptSequence is int && d.receiptSequence > 0 && d.receiptSequence <= 999999999
+        && d.mirrorSequence is int && d.isUpstream is bool && d.isUpstream == financeTransfer(d) && (d.isUpstream ? d.mirrorSequence > 0 && d.mirrorSequence <= 999999999 : d.mirrorSequence == 0)
+        && financeDetails(d.details,d) && d.status in ['posted','pending','approved','rejected','deleted']
+        && d.requestedApprovers is list && d.requestedApprovers.size() <= 100 && d.notifyUids is list && d.notifyUids.size() <= 200 && d.notifyUids.toSet().size() == d.notifyUids.size()
+        && d.approvedBy is string && d.approvedName is string && d.approvedName.size() <= 160 && (d.approvedAt == null || d.approvedAt is timestamp)
+        && d.lastAction is string && d.lastReason is string && d.lastReason.size() <= 500 && d.lastEventId is string && d.lastEventId.matches('^[a-f0-9]{32}$') && d.history is map && d.history.size() == d.revision;
+    }
+    function financeEvent(b,a,first,who) {
+      let prior = first ? {'status':'','details':{},'requestedApprovers':[],'approvedBy':''} : b;
+      return {'revision':a.revision,'action':a.lastAction,'actorUid':request.auth.uid,'actorName':who,'at':request.time,'reason':a.lastReason,
+        'fromStatus':prior.status,'toStatus':a.status,'beforeDetails':prior.details,'afterDetails':a.details,'beforeRecipients':prior.requestedApprovers,'afterRecipients':a.requestedApprovers,'beforeApproval':prior.approvedBy,'afterApproval':a.approvedBy};
+    }
+    function financeClearApproval(d) { return d.approvedBy == '' && d.approvedName == '' && d.approvedAt == null; }
+    function financeApproval(d) { return council() && d.approvedBy == request.auth.uid && d.approvedName is string && d.approvedName.size() <= 160 && d.approvedName == councilMembers()[request.auth.uid] && d.approvedAt == request.time; }
+    function sameApproval(b,a) { return a.approvedBy == b.approvedBy && a.approvedName == b.approvedName && a.approvedAt == b.approvedAt; }
+    function financeCounterPath(key) { return /databases/$(database)/documents/financeV33Counters/$(key); }
+    function financeEntryPath(id) { return /databases/$(database)/documents/financeV33Transactions/$(id); }
+    function counterAdvanced(key,id,n) {
+      let p = financeCounterPath(key);
+      let after = getAfter(p).data;
+      return after.lastId == id && after.seq == n
+        && (!exists(p) || get(p).data.seq + 1 == n);
+    }
+    // Finance-only helper: equivalent to unitAllowed(unit,true), with account already loaded.
+    function financeCanEdit(a,unit) {
+      let access = a.get('access',{});
+      return a.role == 'admin' || (a.role != 'viewer' && ('unitPermissions' in access ? access.unitPermissions.get(unit,'none') == 'edit' : ((unit in access.units || '*' in access.units) && access.unit == 'edit')));
+    }
+    function financeCreate(d,id) {
+      let account = get(accountPath()).data;
+      let members = councilMembers();
+      let uid = request.auth.uid;
+      let who = members.get(uid,account.username);
+      let approvers = d.requestedApprovers;
+      let action = d.lastAction;
+      let expense = d.type == 'expense';
+      // The primary counter must advance in this atomic write. Its rule validates financeShape(d).
+      return financeActive() && (financeCanEdit(account,d.unitId) || (d.isUpstream && financeCanEdit(account,'main')))
+        && d.requesterUid == uid && d.requesterName == who && d.createdAt == request.time && d.revision == 1
+        && d.details.date.matches('^'+d.receiptYear+'-.*$') && d.lastReason == ''
+        && d.history[d.lastEventId] == financeEvent({},d,true,who)
+        && d.notifyUids.toSet() == approvers.toSet().union([uid].toSet())
+        && (expense
+          ? (approvers.toSet().size() == approvers.size() && approvers.hasOnly(members.keys())
+            && (action == 'exempt'
+              ? (d.details.category == 'ঊর্ধ্বতন এয়ানত' && d.status == 'approved' && approvers.size() == 0 && financeClearApproval(d))
+              : action == 'submit'
+              ? (d.status == 'pending' && approvers.size() > 0 && financeClearApproval(d))
+              : (action == 'selfApprove' && d.status == 'approved' && uid in members && d.approvedBy == uid && d.approvedName == who && d.approvedAt == request.time)))
+          : (d.type == 'income' && d.status == 'posted' && action == 'income' && approvers.size() == 0 && financeClearApproval(d)))
+        && counterAdvanced(d.receiptYear+'|'+d.unitId,id,d.receiptSequence)
+        && (!d.isUpstream || counterAdvanced(d.receiptYear+'|main',id,d.mirrorSequence));
+    }
+    function financeFixed(b,a) {
+      let changed = a.diff(b).affectedKeys();
+      let eventId = a.lastEventId;
+      let history = a.history;
+      return changed.hasOnly(['updatedAt','revision','details','status','requestedApprovers','notifyUids','approvedBy','approvedName','approvedAt','lastAction','lastReason','lastEventId','history'])
+        && a.updatedAt == request.time && a.revision is int && a.revision == b.revision + 1 && a.revision <= 80
+        && a.lastReason is string && a.lastReason.size() <= 500
+        && eventId is string && eventId.matches('^[a-f0-9]{32}$')
+        && history is map && history.size() == a.revision && !(eventId in b.history)
+        && history.diff(b.history).affectedKeys().hasOnly([eventId]) && history[eventId] == financeEvent(b,a,false,financeActorName());
+    }
+    function financeSameRecipients(b,a) { return a.requestedApprovers == b.requestedApprovers && a.notifyUids == b.notifyUids; }
+    function financeNewRecipients(b,a) { let ids = a.notifyUids; let set = ids.toSet(); return financeRecipients(a.requestedApprovers,true) && ids is list && ids.size() <= 200 && set.size() == ids.size() && set == b.notifyUids.toSet().union(a.requestedApprovers.toSet()); }
+    function financeUpdate(b,a) {
+      let action = a.lastAction;
+      let expense = b.type == 'expense';
+      let oldStatus = b.status;
+      let newStatus = a.status;
+      return financeActive() && oldStatus != 'deleted' && financeFixed(b,a)
+        && (a.details == b.details || (financeDetails(a.details,a) && a.isUpstream == financeTransfer(a)))
+        && (action == 'delete'
+          ? (newStatus=='deleted' && a.lastReason.size()>0 && a.details==b.details && sameApproval(b,a) && financeSameRecipients(b,a) && (expense?admin():unitAllowed(b.unitId,true)))
+          : (action == 'editIncome'
+            ? (!expense && oldStatus=='posted' && newStatus=='posted' && unitAllowed(b.unitId,true) && sameApproval(b,a) && financeSameRecipients(b,a))
+            : (expense && financeExpenseTransition(b,a,action,oldStatus,newStatus))));
+    }
+    function financeRequesterCanEdit(b) {
+      let account = get(accountPath()).data;
+      return self(b.requesterUid) && (financeCanEdit(account,b.unitId) || (b.isUpstream && financeCanEdit(account,'main')));
+    }
+    function financeExpenseTransition(b,a,action,oldStatus,newStatus) {
+      return action == 'editExempt'
+        ? (oldStatus=='approved' && newStatus=='approved' && a.details.category=='ঊর্ধ্বতন এয়ানত' && (council() || (b.details.category=='ঊর্ধ্বতন এয়ানত' && b.approvedBy=='' && financeRequesterCanEdit(b))) && financeClearApproval(a) && a.requestedApprovers.size()==0 && a.notifyUids==b.notifyUids)
+        : action == 'edit'
+        ? (oldStatus=='pending' && newStatus=='pending' && council() && sameApproval(b,a) && financeSameRecipients(b,a))
+        : action == 'approve'
+          ? (oldStatus=='pending' && newStatus=='approved' && financeApproval(a) && a.details==b.details && financeSameRecipients(b,a))
+          : action == 'reject'
+            ? (oldStatus=='pending' && newStatus=='rejected' && council() && a.lastReason.size()>0 && financeClearApproval(a) && a.details==b.details && financeSameRecipients(b,a))
+            : action == 'resubmit'
+              ? (oldStatus=='rejected' && newStatus=='pending' && (council() || financeRequesterCanEdit(b)) && financeClearApproval(a) && financeNewRecipients(b,a))
+              : action == 'markPaid'
+                ? (oldStatus=='approved' && newStatus=='approved' && (council() || financeRequesterCanEdit(b)) && b.details.paid==false && a.details.paid==true && a.details.diff(b.details).affectedKeys().hasOnly(['paid']) && sameApproval(b,a) && financeSameRecipients(b,a))
+                : (action=='editApproved' && oldStatus=='approved' && newStatus=='pending' && (council() || (b.details.category=='ঊর্ধ্বতন এয়ানত' && b.approvedBy=='' && financeRequesterCanEdit(b))) && financeClearApproval(a) && financeNewRecipients(b,a));
+    }
+    function financeRead(d) { return signed() && (admin() || request.auth.uid in d.notifyUids || (d.type=='expense' && council()) || unitAllowed(d.unitId,false) || (d.isUpstream && unitAllowed('main',false))); }
+    match /configuration/financeCouncil {
+      allow get: if signed(); allow list: if admin();
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['members','updatedBy','updatedAt']) && request.resource.data.members is map && request.resource.data.members.size() <= 100 && (!financeActive() || request.resource.data.members.size() > 0) && request.resource.data.updatedBy == request.auth.uid && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+    match /configuration/financeV33 {
+      allow get: if signed(); allow list: if admin();
+      // Deliberately one-way: legacy financial arrays are immutable after activation.
+      allow create: if admin() && exists(councilPath()) && councilMembers().size()>0 && request.resource.data.keys().hasOnly(['active','floors','startedAt','startedBy']) && request.resource.data.active == true && request.resource.data.floors is map && request.resource.data.floors.size() <= 1000 && request.resource.data.startedBy == request.auth.uid && request.resource.data.startedAt == request.time;
+      allow update, delete: if false;
+    }
+    match /financeV33Transactions/{id} {
+      allow get, list: if financeRead(resource.data);
+      allow create: if signed() && v34FinanceWrite() && v34FinanceEpoch(request.resource.data) && id.matches('^[a-f0-9]{32}$') && financeCreate(request.resource.data,id);
+      allow update: if signed() && v34FinanceWrite() && v34FinanceCurrent(resource.data) && financeUpdate(resource.data,request.resource.data);
+      allow delete: if false;
+    }
+    function counterWrite(key,d,prior) {
+      let p = financeEntryPath(d.lastId);
+      let t = getAfter(p).data;
+      let config = get(financeSetupPath()).data;
+      let primary = key == t.receiptYear+'|'+t.unitId;
+      return config.active == true && d.keys().hasOnly(['seq','lastId','updatedAt']) && d.seq is int && d.seq == prior + 1 && d.seq > config.floors.get(key,0) && d.updatedAt==request.time && d.lastId is string && d.lastId.matches('^[a-f0-9]{32}$')
+        && !exists(p) && t.revision==1 && t.requesterUid==request.auth.uid && t.createdAt==request.time
+        && (primary ? (d.seq==t.receiptSequence && financeShape(t)) : (t.isUpstream && key==t.receiptYear+'|main' && d.seq==t.mirrorSequence));
+    }
+    match /financeV33Counters/{key} {
+      allow get: if signed() && financeActive(); allow list: if admin();
+      allow create: if signed() && v34FinanceWrite() && counterWrite(key,request.resource.data,get(financeSetupPath()).data.floors.get(key,0));
+      allow update: if signed() && v34FinanceWrite() && counterWrite(key,request.resource.data,resource.data.seq);
+      allow delete: if false;
+    }
+    match /financeV33NotificationReads/{uid}/items/{id} {
+      allow get, list: if self(uid) || admin();
+      allow create, update: if v34GeneralWrite() && self(uid) && id.matches('^[a-f0-9]{32}-[0-9]{1,2}$') && request.resource.data.keys().hasOnly(['readAt']) && request.resource.data.readAt == request.time;
+      allow delete: if false;
+    }
+    function legacyFinanceWritable(id,d) {
+      return !financeActive() || (!d.key.matches('.*::FINANCE$') && !d.key.matches('.*::RECEIPT_COUNTERS$') && !(id in ['db6998862450e4875f2d0ecf4410b5ee1cd3c1351fe7e3d3bacb357b1b217ce0','70bd5b9528575fa77b239f89478de052409ebbfa7f4a661556fad922d8d28810']));
+    }
+    match /unitData/{unit}/items/{id} {
+      allow get, list: if unitAllowed(unit,false);
+      allow create: if v34GeneralWrite() && unitAllowed(unit,true) && newRecord(request.resource.data) && v34Roster(request.resource.data) && legacyFinanceWritable(id,request.resource.data);
+      allow update: if v34GeneralWrite() && unitAllowed(unit,true) && nextRecord(resource.data,request.resource.data) && v34Roster(request.resource.data) && legacyFinanceWritable(id,resource.data) && legacyFinanceWritable(id,request.resource.data);
+      allow delete: if false;
+    }
+    match /siteData/default/items/{id} {
+      // V19: legacy siteData documents can contain private member records.
+      // Only the public portal content and public layout/registry keys are anonymously readable.
+      allow get: if admin() || (signed() && resource.data.key == 'BSWA_UNIT_V2::list-positions') || resource.data.key in [
+        'BSWA_QATAR_PORTAL_V1_CONTENT',
+        'BSWA_UNIT_V2::org-units',
+        'BSWA_UNIT_V2::committee-role-catalog',
+        'BSWA_UNIT_V2::v23-page-layout',
+        'BSWA_UNIT_V2::nav-layout'
+      ];
+      allow list: if admin();
+      allow create: if admin() && newRecord(request.resource.data);
+      allow update: if admin() && nextRecord(resource.data,request.resource.data);
+      allow delete: if false;
+    }
+    match /publicCalendar/{unit} {
+      allow get, list: if true;
+      allow create, update: if v34GeneralWrite() && unitAllowed(unit,true)
+        && request.resource.data.keys().hasOnly(['programs','updatedBy','updatedAt'])
+        && request.resource.data.programs is list
+        && request.resource.data.programs.size() <= 300
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+    function canSeeConflict(c) { return signed() && (admin() || c.actorUid == request.auth.uid); }
+    function canCreateConflict(c) {
+      return signed() && c.actorUid == request.auth.uid && c.status == 'open'
+        && c.space in ['profile','member','personal','unit','site']
+        && c.key is string && c.key.size() <= 240
+        && c.proposedPayload is string && c.proposedPayload.size() <= 330000
+        && c.serverPayload is string && c.serverPayload.size() <= 330000
+        && ((c.space == 'profile' && c.ownerUid == request.auth.uid)
+          || (c.space == 'member' && (linkedSelf(c.key,request.auth.uid) || unitAllowed(c.scope,true)))
+          || (c.space == 'personal' && personalAllowed(c.ownerUid,true))
+          || (c.space == 'unit' && unitAllowed(c.scope,true))
+          || (c.space == 'site' && admin()));
+    }
+    // V22: tamper-resistant admin-readable audit history. User may only create attributed entries.
+    match /activityHistory/{id} {
+      allow get, list: if admin();
+      allow create: if v34GeneralWrite() && signed() && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['actorUid','actorName','action','space','scope','key','beforeRevision','afterRevision','affectedIds','createdAt'])
+        && request.resource.data.keys().hasAll(['actorUid','action','space','scope','key','beforeRevision','afterRevision','affectedIds','createdAt'])
+        && request.resource.data.createdAt == request.time
+        && (!('actorName' in request.resource.data) || (exists(accountPath()) && request.resource.data.actorName == get(accountPath()).data.username))
+        && request.resource.data.action in ['create','edit','delete','restore','resolve']
+        && request.resource.data.key is string && request.resource.data.key.size() <= 240
+        && request.resource.data.affectedIds is list && request.resource.data.affectedIds.size() <= 30
+        && ((request.resource.data.space == 'personal' && personalAllowed(request.resource.data.scope,true))
+          || (request.resource.data.space == 'unit' && unitAllowed(request.resource.data.scope,true))
+          || (request.resource.data.space == 'member' && signed())
+          || (request.resource.data.space == 'profile' && signed())
+          || (request.resource.data.space == 'site' && admin()));
+      allow update, delete: if false;
+    }
+    match /conflicts/{id} {
+      allow get, list: if canSeeConflict(resource.data);
+      allow create: if v34GeneralWrite() && canCreateConflict(request.resource.data);
+      allow update: if v34GeneralWrite() && canSeeConflict(resource.data) && resource.data.status == 'open' && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','resolution','resolvedBy','resolvedAt','updatedAt'])
+         && request.resource.data.status == 'resolved' && request.resource.data.resolvedBy == request.auth.uid)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['serverRevision','serverPayload','serverDeleted','updatedAt'])
+         && request.resource.data.status == 'open' && request.resource.data.serverRevision is int
+         && request.resource.data.serverPayload is string && request.resource.data.serverPayload.size() <= 330000));
+      allow delete: if false;
+    }
+    match /syncIssues/{id} {
+      allow get, list: if signed() && (admin() || resource.data.actorUid == request.auth.uid);
+      allow create: if v34GeneralWrite() && signed() && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.message is string && request.resource.data.message.size() <= 350
+        && request.resource.data.key is string && request.resource.data.status == 'open';
+      allow update: if v34GeneralWrite() && signed() && (admin() || resource.data.actorUid == request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','resolvedBy','resolvedAt'])
+        && request.resource.data.status == 'resolved';
+      allow delete: if false;
+    }
+    match /notifications/{uid}/items/{id} {
+      allow get, list: if self(uid) || admin();
+      allow create: if admin()
+        && request.resource.data.keys().hasOnly(['title','message','createdAt','read'])
+        && request.resource.data.title is string && request.resource.data.title.size() <= 140
+        && request.resource.data.message is string && request.resource.data.message.size() <= 350;
+      allow update: if v34GeneralWrite() && self(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+      allow delete: if admin();
+    }
+    // V15: 24-hour public monthly-report snapshots. Only an explicit limited
+    // report snapshot is shared. Anyone holding its unguessable link can read.
+    // Public comments cannot be edited or deleted by visitors. Spark does not
+    // provide server-side rate limits or abuse moderation.
+    function reportShareReadable(token) {
+      return exists(/databases/$(database)/documents/reportShares/$(token))
+        && get(/databases/$(database)/documents/reportShares/$(token)).data.active == true
+        && request.time < get(/databases/$(database)/documents/reportShares/$(token)).data.expiresAt;
+    }
+    match /reportShares/{token} {
+      allow get: if (resource.data.active == true && request.time < resource.data.expiresAt)
+        || self(resource.data.ownerUid) || admin();
+      allow list: if self(resource.data.ownerUid) || admin();
+      allow create: if v34GeneralWrite() && signed() && exists(accountPath())
+        && request.resource.data.keys().hasAll(['ownerUid','createdAt','expiresAt','active','reportId','snapshot'])
+        && request.resource.data.keys().hasOnly(['ownerUid','createdAt','expiresAt','active','reportId','snapshot','commentsEnabled'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.active == true
+        && request.resource.data.reportId is string && request.resource.data.reportId.size() <= 40
+        && request.resource.data.snapshot is string && request.resource.data.snapshot.size() <= 100000
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.get('commentsEnabled',true) is bool
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(169, 'h');
+      allow update: if v34GeneralWrite() && self(resource.data.ownerUid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
+        && request.resource.data.active == false;
+      allow delete: if false;
+      match /comments/{id} {
+        allow get, list: if reportShareReadable(token) ||
+          (signed() && exists(/databases/$(database)/documents/reportShares/$(token)) &&
+           (self(get(/databases/$(database)/documents/reportShares/$(token)).data.ownerUid) || admin()));
+        allow create: if v34GeneralWrite() && reportShareReadable(token)
+          && get(/databases/$(database)/documents/reportShares/$(token)).data.get('commentsEnabled',true) == true
+          && request.resource.data.keys().hasAll(['author','text','createdAt'])
+          && request.resource.data.keys().hasOnly(['author','text','createdAt'])
+          && request.resource.data.author is string && request.resource.data.author.size() > 0 && request.resource.data.author.size() <= 120
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1500
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+    match /unitReportApprovals/{id} {
+      allow read: if unitAllowed(resource.data.unitId,false);
+      allow create: if v34GeneralWrite() && signed() && unitAllowed(request.resource.data.unitId,true)
+        && request.resource.data.keys().hasOnly(['unitId','period','digest','snapshot','actorUid','actorName','createdAt','comment','active'])
+        && request.resource.data.keys().size()==9 && request.resource.data.actorUid==request.auth.uid
+        && request.resource.data.actorName==get(accountPath()).data.username
+        && request.resource.data.createdAt==request.time && request.resource.data.active==true
+        && request.resource.data.period.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+        && request.resource.data.digest.matches('^[a-f0-9]{64}$')
+        && request.resource.data.snapshot is string && request.resource.data.snapshot.size()<=180000
+        && request.resource.data.comment is string && request.resource.data.comment.size()<=500;
+      allow update: if v34GeneralWrite() && unitAllowed(resource.data.unitId,true)
+        && (admin() || self(resource.data.actorUid)) && resource.data.active==true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active','revokedAt','revokedBy'])
+        && request.resource.data.active==false && request.resource.data.revokedAt==request.time && request.resource.data.revokedBy==request.auth.uid;
+      allow delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

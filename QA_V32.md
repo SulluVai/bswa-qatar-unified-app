@@ -1,0 +1,18 @@
+# V32 QA and known limitations
+
+## Passed locally (synthetic data, external network blocked)
+- V31 ZIP integrity; decoded V32 embedded modules exactly match developer HTML; all inline and standalone JavaScript syntax passes Node --check.
+- V32 source regression: print, icon, share source, cloud key mapping, restore handling, cache. V24 access regression: View/Edit/None, mixed per-unit modes, read-only enforcement.
+- Isolated Chromium browser scenario: home Month/Week/Year/Agenda, entry-type filter, default legacy Programme, public-cache private-entry rejection, all-day inclusive date and Qatar timed UTC ICS generation (no attendee names). Maintenance notice, guest modal, trusted sign-in route, simulated Admin bypass and reopening. Personal calendar click, daily edit updates calendar, original Dashboard achievement display, Monthly Planning fields. Student and General actual Print DOM rendered to PDF, two A4 portrait pages each, branch text on both pages, excluded supplementary commitment text. Unit four modes, Saturday-first, announcement creation with default all-day, hidden attendance controls, no programme count contribution, type filters and 390px mobile-width render. No uncaught browser errors in scenario.
+- Byte comparison with V31: unchanged firebase.json, .firebaserc, firestore.rules, Firebase config, admin-backup.mjs, local native PDF renderer, shared report page, Classic Print and Share preparation source functions.
+- Backup metadata checked read-only; no operational records copied to deployment.
+
+## Not verified / deferred
+- No real Firebase Auth, Firestore write, cross-device synchronization, live maintenance propagation, cloud conflict handling, production permission enforcement or deployment was tested. Status confirmation was implemented from runtime queue and snapshots, not certified against a real session.
+- Native mobile PDF share, online raster PDF, calendar .ics import into Apple/Google/Outlook, WhatsApp share, print calendar PDF pagination with dense real events, Android/iOS PWA update, and full bilingual/dark-mode visual audit remain unverified. Existing V31 Canvas PDF fallback remains visually simpler than Classic Print.
+- Maintenance is UI-only; offline and previous cached clients are not database-blocked. No strict maintenance Firestore rules. No new granular Public/Registered/Selected-unit/Admin-only visibility model; existing audience and permissions unchanged. Existing invited-all records are public by V31 design. No automatic reclassification of historical records.
+- Unit week view is within the selected month; the year view is a month-count overview; conflict warning checks timed overlaps in visible current scope and is not comprehensive across midnight/multiple dates. Deadline display is days remaining, not hour/minute countdown. Calendar print uses existing print engine, now Saturday-first and type-aware; long-list pagination unverified.
+- Historical V18 receipt test is stale: original V31 and V32 both reject unauthorized counters with 'Receipt counter cannot be edited for this unit', while the test expects 'not authorized'; it also points at a V18 source filename. This is not a new regression. Receipt counters/finance logic was not intentionally modified; full production receipt test pending.
+
+## Reproduce
+From root: `python tests/v32_source_regression.py`, `node tests/v24_access_regression.cjs`, `python tests/v32_browser_regression.py` (Python Playwright, BeautifulSoup, PyMuPDF, Chromium at /usr/bin/chromium; no Firebase network). Earlier version-specific tests and logs are retained for history, not all runnable on V32.

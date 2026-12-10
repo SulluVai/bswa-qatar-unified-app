@@ -1,0 +1,21 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
+const root=path.join(__dirname,'..');const unit=fs.readFileSync(path.join(root,'developer/BSWA_Unit_Module_Source_V30.html'),'utf8');const backup=fs.readFileSync(path.join(root,'public/admin-backup.mjs'),'utf8');
+function extract(code,needle){const start=code.indexOf(needle);assert(start>=0,'Missing '+needle);let pos=code.indexOf('{',start),depth=0,quote='',escape=false;for(let i=pos;i<code.length;i++){const c=code[i];if(quote){if(escape)escape=false;else if(c==='\\')escape=true;else if(c===quote)quote='';continue;}if(c==='"'||c==="'"||c==='`'){quote=c;continue;}if(c==='{')depth++;else if(c==='}')if(--depth===0)return code.slice(start,i+1);}throw Error('Unclosed '+needle)}
+let ctx={console,KEY:'BSWA_UNIT_V2::',BASE:'BSWA_UNIT_V2::',V30_LIST_ORDER_KEY:'BSWA_UNIT_V2::list-positions',people:[],committee:[],programs:[],financeEntries:[],v20IsAdmin:()=>true,renderAdmin:()=>{},v24StoreSet:(k,v)=>{ctx.saved[k]=v;},readJSON:(key,d)=>ctx.saved[key]?JSON.parse(ctx.saved[key]):d,personUnit:x=>x.unitId,unitName:id=>id,peopleHierarchy:(a,b)=>a.name.localeCompare(b.name),v16CommitteeName:x=>x.name,html:x=>String(x),panel:()=>'',document:{addEventListener:()=>{}},saved:{}};
+vm.createContext(ctx);for(const n of ['function v30PositionSettings()','function v30SourceRows(type)','function v30OrderRows(type','function v30MoveOrder(id,dir)'])vm.runInContext(extract(unit,n),ctx);
+assert.deepEqual(JSON.parse(JSON.stringify(ctx.v30OrderRows('people',[{id:'a'},{id:'b'}]))).map(x=>x.id),['a','b']);
+ctx.people=[{id:'a',name:'Alpha',unitId:'main'},{id:'b',name:'Beta',unitId:'main'},{id:'c',name:'Gamma',unitId:'main'}];ctx.v30OrderType='people';ctx.v30MoveOrder('b','up');
+assert.deepEqual(JSON.parse(ctx.saved['BSWA_UNIT_V2::list-positions']).people,['b','a','c']);
+assert.deepEqual(JSON.parse(JSON.stringify(ctx.v30OrderRows('people',ctx.people))).map(x=>x.id),['b','a','c']);
+ctx.v20IsAdmin=()=>false;ctx.v30MoveOrder('c','up');assert.deepEqual(JSON.parse(ctx.saved['BSWA_UNIT_V2::list-positions']).people,['b','a','c']);
+const bctx={};vm.createContext(bctx);for(const n of ['function v30LegacyRow(row)','function v30LegacyBrowserKey(key)','function v30CountPersonal(documents)'])vm.runInContext(extract(backup,n),bctx);
+assert(bctx.v30LegacyRow({data:{key:'BSWA_UNIT_V1::ROSTER'}}));assert(bctx.v30LegacyRow({data:{key:'BSWA_UNIT_V1::COMMITTEE'}}));assert(bctx.v30LegacyRow({data:{key:'BSWA_UNIT_V2::abc::COMMITTEE_ROSTER_V8'}}));
+assert(!bctx.v30LegacyRow({data:{key:'BSWA_UNIT_V2::abc::ROSTER'}}));assert(bctx.v30LegacyBrowserKey('BSWA_UNIT_V2::guest-v11::ROSTER'));
+assert(bctx.v30LegacyBrowserKey('BSWA_UNIT_V2::guest-v11::COMMITTEE'));assert(!bctx.v30LegacyBrowserKey('BSWA_UNIT_V2::user-someone::ROSTER'));
+assert(unit.includes('const SOURCE_COMMITTEE_2026=[];'));assert(unit.includes('function initialCommittee(){return [];}'));
+assert(!unit.includes('ছাত্রবিভাগীয়_পূর্ণাঙ্গ_কমিটি_২০২৬.xlsx'));
+assert(backup.includes('v30RestorePersonal'));assert(backup.includes('v30OverwriteNewer'));assert(backup.includes('v30BackupPersonal'));
+assert(backup.includes('personalData'));assert(backup.includes('activityHistory'));
+const v=bctx.v30CountPersonal([{path:'personalData/test/items/k',data:{payload:JSON.stringify({reports:{'2026-12':{}},versions:{student:{reports:{'2026-11':{}}}}})}}]);
+assert.equal(v.records,1);assert.equal(v.users,1);assert.equal(v.withData,1);
+console.log('PASS: V30 seed removal, Admin list order, legacy exclusions, personal backup scope, and restore safeguards');

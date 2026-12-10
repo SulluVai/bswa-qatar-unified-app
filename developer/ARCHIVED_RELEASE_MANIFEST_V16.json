@@ -1,0 +1,19 @@
+{
+  "appName": "BSWA Qatar Unified App",
+  "appRelease": "V16",
+  "firebaseProject": "bswa-a739f",
+  "deployment": "hosting-only",
+  "rulesChanged": false,
+  "dataMigrationRequired": false,
+  "moduleLabels": {
+    "portal": "V16",
+    "unit": "V16",
+    "personalMonthly": "V16"
+  },
+  "internalCompatibility": {
+    "unitStoragePrefix": "BSWA_UNIT_V2::user-bswa-organization-v10::",
+    "monthlyDataKeys": "unchanged",
+    "operationalBackupSchema": "BSWA-SPARK-V13-OPERATIONAL-BACKUP (still compatible)"
+  },
+  "note": "This is metadata. Keep legacy data keys unchanged; never use version label to rename Firestore paths."
+}

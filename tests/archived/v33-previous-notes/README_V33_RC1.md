@@ -1,0 +1,5 @@
+# START HERE — V33 RC1
+
+**Do not deploy to the live BSWA project as final V33.** This candidate contains implemented calendar, reports and navigation improvements; mandatory expense approval is outstanding. Prior release readmes are historical, not instructions for this candidate.
+
+To reproduce isolated tests: install Python playwright, beautifulsoup4, PyMuPDF and Chromium (test uses /usr/bin/chromium), and Node.js. From this directory run `python tests/v33_browser_regression.py` and `node tests/v24_access_regression.cjs`. Browser tests block all network requests and simulate local state, not Firebase. For live-like integration, use a separate Firebase staging project or emulators with configuration changed to point at them. Hosting preview channels alone do not isolate Firestore. Do not open this candidate against production with test writes. Keep the V32 ZIP and backup securely. No database restore is needed for UI changes. See CHANGELOG_V33_RC1.md, QA_V33_RC1.md and FINANCE_APPROVAL_HANDOVER_V33.md.

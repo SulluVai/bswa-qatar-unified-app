@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {DEFAULTS,nextMaintenance,bulkPlan} from '../public/v34-maintenance-core.mjs';
+const at='2026-12-08T12:00:00Z',uid='admin',id='a'.repeat(32),base={...DEFAULTS};
+assert.throws(()=>nextMaintenance(base,{action:'finance-reset'},uid,id,at));
+assert.throws(()=>nextMaintenance(base,{action:'roster-archive'},uid,id,at));
+const locked=nextMaintenance(base,{action:'lock',allLocked:true,financeLocked:true},uid,id,at);
+const reset=nextMaintenance(locked,{action:'finance-reset',count:2,scope:'all'},uid,'b'.repeat(32),at);assert.equal(reset.financeEpoch,'b'.repeat(32));assert.equal(reset.rosterEpoch,'');assert.equal(reset.financeResetAt,at);
+const roster=nextMaintenance(reset,{action:'roster-archive',count:1,scope:'a'},uid,'c'.repeat(32),at);assert.equal(roster.financeEpoch,reset.financeEpoch);assert.equal(roster.rosterEpoch,'c'.repeat(32));
+const unlock=nextMaintenance(roster,{action:'lock',allLocked:false,financeLocked:false},uid,'d'.repeat(32),at);assert.equal(unlock.financeEpoch,reset.financeEpoch);assert.equal(unlock.rosterEpoch,roster.rosterEpoch);
+const source=[{id:'one',unitId:'a',category:'member',active:true,fullName:'Sample'},{id:'two',unitId:'a',category:'wellwisher',active:true}];const params={source,sourceId:'a',destId:'b',date:'2026-12-08',now:at};
+const archive=bulkPlan({...params,action:'roster-archive'});assert.equal(archive.count,1);assert.equal(archive.source[0].archivedAt,'2026-12-08');assert.equal(archive.source[0].active,false);assert.equal(archive.source[1].active,true);assert.equal(source[0].active,true);assert.equal(archive.source[0].fullName,'Sample');
+const deactivate=bulkPlan({...params,action:'roster-deactivate',includeSupporters:true});assert.equal(deactivate.count,2);assert.ok(deactivate.source.every(x=>x.active===false));assert.ok(deactivate.source.every(x=>!x.archivedAt));
+const transfer=bulkPlan({...params,action:'roster-transfer'});assert.equal(transfer.source.length,1);assert.equal(transfer.destination[0].unitId,'b');assert.deepEqual(transfer.destination[0].movements[0].fromUnit,'a');assert.throws(()=>bulkPlan({...params,action:'roster-transfer',linkedIds:['one']}));assert.throws(()=>bulkPlan({...params,action:'roster-transfer',committeeIds:['one']}));assert.throws(()=>bulkPlan({...params,action:'roster-transfer',destination:[{id:'one',unitId:'b'}]}));assert.throws(()=>bulkPlan({...params,action:'roster-archive',source:[{...source[0],affiliations:[{unitId:'b',startDate:'2026-01-01'}]}]}));
+console.log('PASS V34 maintenance transitions, reset gates, immutable source, archive, deactivation, transfer history and dependency blockers');

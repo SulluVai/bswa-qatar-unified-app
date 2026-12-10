@@ -1,0 +1,15 @@
+/* Demo data only. Hard refuse any production project or non-loopback emulator host. */
+import {initializeApp} from 'firebase-admin/app';
+import {getAuth} from 'firebase-admin/auth';
+import {getFirestore,FieldValue} from 'firebase-admin/firestore';
+import {createHash} from 'node:crypto';
+if(process.argv[2]!=='demo-bswa-v33'||!/^127\.0\.0\.1:8080$|^localhost:8080$/.test(process.env.FIRESTORE_EMULATOR_HOST||'')||!/^127\.0\.0\.1:9099$|^localhost:9099$/.test(process.env.FIREBASE_AUTH_EMULATOR_HOST||''))throw Error('Refusing: only local demo-bswa-v33 with both emulator environment variables is allowed.');
+const app=initializeApp({projectId:'demo-bswa-v33'}),auth=getAuth(app),db=getFirestore(app),now=FieldValue.serverTimestamp();
+if(!(await db.collection('accounts').limit(1).get()).empty)throw Error('Demo accounts already exist. Start a fresh emulator; this seed does not overwrite any data.');
+const password='V34-demo-only-2026!',rows=[['v34-admin','admin','admin-v34@example.test'],['v34-council','editor','council-v34@example.test'],['v34-editor','editor','editor-v34@example.test'],['v34-viewer','viewer','viewer-v34@example.test']];
+for(const [uid,role,email] of rows){try{await auth.createUser({uid,email,password,emailVerified:true})}catch(e){if(e.code!=='auth/uid-already-exists')throw e;}await db.doc('accounts/'+uid).create({uid,username:uid,email,role,access:{monthly:role==='viewer'?'view':'edit',unit:role==='viewer'?'view':'edit',units:['*']},personId:'',details:{},detailsRev:0,createdAt:now,updatedAt:now});await db.doc('usernameClaims/'+uid).create({uid,username:uid,createdAt:now});}
+const key='BSWA_UNIT_V2::user-bswa-organization-v10::ROSTER',hash=k=>createHash('sha256').update(k).digest('hex');
+const sample=(id,unit,category,name,phone='')=>({id,unitId:unit,category,fullName:name,englishName:name,phone,active:true,branch:unit,createdAt:'2026-12-08T08:00:00Z',updatedAt:'2026-12-08T08:00:00Z',responsibility:'',occupation:'student',monthlyPromisedAmount:category==='wellwisher'?50:0});
+for(const [unit,people] of [['main',[sample('demo-1','main','member','Demo Member','55500001')]],['wakra-a',[sample('demo-2','wakra-a','member','Demo Unit Member','55500002,55500003'),sample('demo-3','wakra-a','wellwisher','Demo Supporter','55500004')]],['wakra-b',[]]])await db.doc('unitData/'+unit+'/items/'+hash(key)).create({key,payload:JSON.stringify(people),deleted:false,revision:1,updatedBy:'v34-admin',updatedAt:now});
+await db.doc('configuration/usernameRegistry').create({ready:true,version:1,updatedAt:now});await db.doc('configuration/financeCouncil').create({members:{'v34-council':'Demo Council'},updatedBy:'v34-admin',updatedAt:now});await db.doc('configuration/financeV33').create({active:true,floors:{},startedAt:now,startedBy:'v34-admin'});
+console.log('Synthetic emulator users created. Admin: admin-v34@example.test; Council: council-v34@example.test; Editor: editor-v34@example.test; Viewer: viewer-v34@example.test; password for all: '+password+' (local demo only).');

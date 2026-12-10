@@ -1,0 +1,98 @@
+"""Isolated browser test; no external network, real Firebase, or production records."""
+from pathlib import Path
+from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
+import fitz, tempfile, json, re, base64
+root=Path(__file__).resolve().parents[1]
+if not (root/'public').exists():root=next(Path('/tmp/bswa32').glob('BSWA*'))
+# Test-only hook for the IIFE-scoped unit state; never included in deployed sources.
+unit=next((root/'developer').glob('*Unit*.html')).read_text()
+anchor='syncUpstreamTransfer();ensureReceiptNumbers();\n})();'
+assert anchor in unit
+unit=unit.replace(anchor,"window.__v33Test={rows:v33Rows,print:printReport,legacy:(k,data)=>{pathSet(record.report,'meetings.'+k,data);renderTab()},old:()=>record.report.meetings.generalMeeting.count,seed:()=>{const d=year+'-'+String(month+1).padStart(2,'0')+'-14';for(const [id,entryType,status,category,actual] of [['a','program','completed','সাধারণ সভা',20],['b','program','completed','সাধারণ সভা',25],['c','program','planned','সাধারণ সভা',50],['d','holiday','completed','সাধারণ সভা',90],['e','program','completed','কুরআন ক্লাস','']])programs.push({...programBlank(),id:'v33-'+id,date:d,entryType,status,category,actual,unitId:selectedScope});setTab('report')}};"+anchor,1)
+html=(root/'public/index.html').read_text();html=re.sub(r"(const MODULES=\{monthly:'[^']*',unit:')[^']*('\};)",lambda m:m[1]+base64.b64encode(unit.encode()).decode()+m[2],html,count=1)
+soup=BeautifulSoup(html,'html.parser')
+for tag in list(soup.find_all('script')):
+ if tag.get('src')=='./hub-cloud-bridge.js':del tag['src'];tag.string=(root/'public/hub-cloud-bridge.js').read_text()
+ elif tag.get('src'):tag.decompose()
+with sync_playwright() as pw:
+ browser=pw.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ page=browser.new_page(viewport={'width':1280,'height':900},service_workers='block');errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.route('**/*',lambda r:r.abort())
+ page.goto('about:blank');page.evaluate('''()=>{const mem=new Map();const fake={getItem:k=>mem.has(String(k))?mem.get(String(k)):null,setItem:(k,v)=>mem.set(String(k),String(v)),removeItem:k=>mem.delete(String(k)),clear:()=>mem.clear(),key:i=>[...mem.keys()][i]||null,get length(){return mem.size}};Object.defineProperty(window,'localStorage',{value:fake});localStorage.setItem('BSWA_UNIT_V2::org-units',JSON.stringify([{id:'wakra-a',name:'Wakra A'},{id:'doha',name:'Doha'}]));}''')
+ page.set_content(str(soup),wait_until='domcontentloaded',timeout=8000);page.wait_for_timeout(400);print("Initial browser errors:",errors);page.set_default_timeout(3500)
+ assert page.locator('#v32HomeType').count()==1
+ # The public projection is synthetic, but uses the V31 data shape and V32 optional fields.
+ page.evaluate('''()=>{const d=new Date(),date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-15';localStorage.setItem('BSWA_V11_PUBLIC_PROGRAMS',JSON.stringify([{id:'test-legacy',unitId:'main',date,title:'Legacy meeting',audience:'all',status:'planned'},{id:'test-announcement',unitId:'main',date,title:'Sample announcement',audience:'all',entryType:'announcement',allDay:true,status:'planned'},{id:'test-private',unitId:'doha',date,title:'Private test',audience:'unit'}]));window.dispatchEvent(new Event('bswa-unit-programs-changed'))}''')
+ page.locator('[data-v33-view="agenda"]').click();assert 'Sample announcement' in page.locator('#portalCalendarGrid').inner_text();assert 'Private test' not in page.locator('#portalCalendarGrid').inner_text()
+ page.select_option('#v32HomeType','announcement');assert 'Legacy meeting' not in page.locator('#portalCalendarGrid').inner_text()
+ page.select_option('#v32HomeType','program');assert 'Legacy meeting' in page.locator('#portalCalendarGrid').inner_text()
+ page.select_option('#v32HomeType','all');page.locator('[data-v33-view="week"]').click();page.locator('[data-v33-view="year"]').click();page.locator('[data-v33-view="month"]').click()
+ ics=page.evaluate('''()=>BSWAHub.calendarICS({id:'x',unitId:'main',date:'2026-12-10',endDate:'2026-12-12',allDay:true,title:'Test; reminder',attendees:[{name:'PRIVATE SENTINEL'}]})''');assert 'DTSTART;VALUE=DATE:20261210' in ics and 'DTEND;VALUE=DATE:20261213' in ics and 'PRIVATE SENTINEL' not in ics
+ ics2=page.evaluate('''()=>BSWAHub.calendarICS({id:'y',unitId:'main',date:'2026-12-10',startTime:'19:00',endTime:'20:30',title:'Meeting'})''');assert 'DTSTART:20261210T160000Z' in ics2 and 'DTEND:20261210T173000Z' in ics2
+ print('PASS Home views, type filter, legacy entry fallback, private filtering, all-day and Qatar-time ICS')
+ assert page.evaluate("BSWA33Holidays.base(2027).find(x=>x.holidayKey==='qa-sports').date")=='2027-02-09'
+ assert page.evaluate("BSWA33Holidays.base(2027).filter(x=>x.holidayCategory==='bangladesh').length")==7
+ assert page.evaluate("BSWA33Holidays.base(2027).length===9 && BSWA33Holidays.base(2027).every(x=>!x.tentative&&x.holidayCategory!=='islamic')")
+ page.evaluate("""()=>{window.BSWACloud={holidayOverrides:()=>({'qa-national|2027':{deleted:true},'bd-victory|all':{titleBn:'পরীক্ষা',titleEn:'Test Victory Day',month:12,day:17},'qa-sports|2027':{date:'2027-02-10'}})}}""")
+ assert page.evaluate("BSWA33Holidays.rows(2027,'en').every(x=>x.holidayKey!=='qa-national')")
+ assert page.evaluate("BSWA33Holidays.rows(2028,'en').some(x=>x.holidayKey==='qa-national')")
+ assert page.evaluate("BSWA33Holidays.rows(2028,'en').find(x=>x.holidayKey==='bd-victory').date")=='2028-12-17'
+ assert page.evaluate("BSWA33Holidays.rows(2027,'en').find(x=>x.holidayKey==='qa-sports').date")=='2027-02-10'
+ assert page.evaluate("BSWA33Holidays.rows(2028,'en').find(x=>x.holidayKey==='qa-sports').date")=='2028-02-08'
+ page.evaluate("delete window.BSWACloud")
+ print('PASS recurring holiday single-year deletion, whole-series edit and per-year sports override (mock cloud configuration)')
+ page.evaluate("()=>{const e=document.getElementById('calendarPeriodPicker');e.value='2026-12';e.dispatchEvent(new Event('change'))}")
+ page.locator('[data-v33-view="agenda"]').click();page.select_option('#v32HomeType','holiday');page.select_option('#v33HolidayFilter','qatar');assert 'কাতার জাতীয় দিবস' in page.locator('#portalCalendarGrid').inner_text();assert 'বিজয় দিবস' not in page.locator('#portalCalendarGrid').inner_text()
+ page.select_option('#v33HolidayFilter','bangladesh');assert 'বিজয় দিবস' in page.locator('#portalCalendarGrid').inner_text();assert 'কাতার জাতীয় দিবস' not in page.locator('#portalCalendarGrid').inner_text();page.locator('#v33ResetCalendar').click()
+ assert page.locator('#v33GlobalSocial a').count()==2 and page.locator('#v33FooterSocial a').count()==2
+ assert page.locator('#hubNotificationsButton').is_hidden()
+ print('PASS V33 nine fixed holidays only, Qatar sports day recurrence, filters, default social links, guest notification visibility')
+ # Maintenance changes injected through the existing remote-content event, not a database.
+ def mode(m):page.evaluate('''m=>window.dispatchEvent(new CustomEvent('bswa-remote-site-content',{detail:JSON.stringify({schemaVersion:1,maintenance:{mode:m,bn:'পরীক্ষা',en:'Test maintenance'}})}))''',m)
+ mode('notice');assert page.locator('#v32MaintenanceNotice').is_visible()
+ mode('maintenance');assert page.locator('#v32MaintenanceOverlay').evaluate('(d)=>d.open');page.locator('#v32MaintLogin').click();assert page.locator('#portalAuthDialog').evaluate('(d)=>d.open');page.locator('#portalAuthDialog').evaluate('(d)=>d.close()');assert page.locator('#v32MaintenanceOverlay').evaluate('(d)=>d.open')
+ admin={'uid':'TEST_ADMIN','username':'test','role':'admin','access':{'monthly':'edit','unit':'edit','units':['*']},'details':{}}
+ page.evaluate('(a)=>BSWAHub._setIdentity(a)',admin);assert not page.locator('#v32MaintenanceOverlay').evaluate('(d)=>d.open');mode('live');assert page.locator('#v32MaintenanceNotice').is_hidden()
+ print('PASS maintenance notice, visitor modal, trusted administrator sign-in route, admin bypass, live reopening (simulated)')
+ assert page.locator('#hubNotificationsButton').is_visible()
+ page.evaluate("BSWAHub.addNotice('Test notice','Synthetic notice','test','v33-notice')")
+ page.locator('#hubNotificationsButton').click();assert 'Test notice' in page.locator('#hubV5NoticesList').inner_text();page.locator('#hubV5MarkRead').click();assert page.locator('#hubNotificationCount').is_hidden();page.locator('#hubV5NoticesDialog').evaluate('(e)=>e.close()')
+ page.locator('#hubV4MenuBtn').click();assert page.locator('#hubV4Drawer .v33-menu-services button').count()==2;assert page.locator('#hubPortalToggle').is_hidden();page.locator('#hubV4Close').click()
+ print('PASS V33 notification access and local mark-read, services-first drawer')
+ page.evaluate('location.hash="#app=monthly"');page.wait_for_timeout(750);frame=next(f for f in page.frames if f.parent_frame)
+ assert frame.locator('#v32ReportingCalendar .v32-pr-day').count()>=28
+ frame.locator('[data-v32-report-day="3"]').click();assert frame.locator('#view-daily').is_visible();assert frame.locator('#dailyDatePicker').input_value().endswith('-03')
+ frame.locator('#daily-fields input[type=number]').first.fill('7');frame.locator('#daily-fields input[type=number]').first.dispatch_event('change');frame.locator('[data-tab="dashboard"]').first.evaluate('(e)=>e.click()');assert frame.locator('[data-v32-report-day="3"]').get_attribute('data-state')=='recorded'
+ # Existing progress bars are not duplicated, planning remains editable.
+ assert frame.locator('#plan-comparison').count()==1
+ frame.locator('[data-tab="planning"]').first.evaluate('(e)=>e.click()');assert frame.locator('#plan-fields .planning-field').count()>0
+ # Print DOM produced by actual V31-derived UI, render isolated using its unchanged CSS.
+ styles=''.join(t.decode() for t in BeautifulSoup(next((root/'developer').glob('*Personal*.html')).read_text(),'html.parser').find_all('style'))
+ for version in ['student','general']:
+  frame.locator(f'input[name=reportVersion][value={version}]').evaluate('(e)=>{e.checked=true;e.dispatchEvent(new Event("change",{bubbles:true}))}')
+  frame.evaluate('window.print=()=>{}');frame.locator('#printBtn').evaluate('(e)=>e.click()');markup=frame.locator('#print-area').inner_html();assert markup.count('শাখা:')>=2 and 'জামায়াত অঙ্গীকার:</strong>' not in markup
+  doc=browser.new_page();doc.route('**/*',lambda r:r.abort());doc.set_content('<html><head><meta charset="utf-8">'+styles+'</head><body><section id="print-area">'+markup+'</section></body></html>');pdf=doc.pdf(format='A4',prefer_css_page_size=True);doc.close();f=fitz.open(stream=pdf,filetype='pdf');assert len(f)==2,(version,len(f));assert all(abs(x.rect.width-595.3)<3 and abs(x.rect.height-841.9)<3 for x in f);f.close()
+  print('PASS',version,'Classic Print DOM, two A4 pages')
+ print('PASS personal calendar navigation, entry updates, existing progress and planning')
+ page.evaluate('location.hash="#app=unit"');page.wait_for_timeout(750);frame=next(f for f in page.frames if f.parent_frame);frame.locator('[data-nav="programs"]').first.evaluate('(e)=>e.click()');assert frame.locator('.program-calendar .calendar-weekday').first.inner_text() in ['শনি','Sat']
+ for view in ['week','year','agenda','month']:
+  frame.locator(f'[data-v33-unit-view="{view}"]').click()
+  if view=='year':assert frame.locator('.v32-year-grid button').count()==12
+ frame.locator('#newProgram').click();frame.locator('#v32EntryType').select_option('announcement');frame.locator('#programTitleInput').fill('Synthetic announcement');assert frame.locator('[name=expected]').is_hidden() and frame.locator('[name=allDay]').is_checked();frame.locator('#programForm button[type=submit]').click();page.wait_for_timeout(150);assert 'Synthetic announcement' in frame.locator('#programList').inner_text();assert frame.locator('#programList [data-manage-attendance]').count()==0;assert frame.locator('#programs .module-kpis .kpi').first.locator('strong').inner_text()=='0'
+ frame.locator('#v32CalType').select_option('program');assert 'Synthetic announcement' not in frame.locator('.program-calendar').inner_text();frame.locator('#v32CalType').select_option('announcement');assert 'Synthetic announcement' in frame.locator('.program-calendar').inner_text()
+ frame.evaluate('__v33Test.seed()')
+ rows=frame.evaluate('__v33Test.rows()');assert next(x for x in rows if x['key']=='generalMeeting')['attendance']==45;assert next(x for x in rows if x['key']=='generalMeeting')['count']==2;assert next(x for x in rows if x['key']=='quranClass')['missing']==1
+ assert frame.locator('#r-organization .subhead').all_text_contents().count('বৈঠকাদি')==0
+ assert frame.locator('#v21PeriodMode option[value=quarter]').count()==0
+ frame.locator('[data-v33-manual="new"]').click();frame.locator('#v33ManualForm [name=key]').select_option('teaCircle');frame.locator('#v33ManualForm [name=count]').fill('2');frame.locator('#v33ManualForm [name=attendance]').fill('18');frame.locator('#v33ManualForm button[type=submit]').click();assert next(x for x in frame.evaluate('__v33Test.rows()') if x['key']=='teaCircle')['attendance']==18
+ frame.locator('[data-v33-report-period="custom"]').click();assert frame.locator('#v22MonthPicker').is_visible();frame.locator('[data-v33-report-period="year"]').click();assert frame.locator('#v21PeriodSummary').is_visible();frame.locator('[data-v33-report-period="monthly"]').click()
+ frame.evaluate("__v33Test.legacy('generalMeeting',{count:3,attendance:40})");old=next(x for x in frame.evaluate('__v33Test.rows()') if x['key']=='generalMeeting');assert old['count']==3 and old['excluded']==2
+ page.once('dialog',lambda d:d.accept());frame.locator('[data-v33-reconcile="generalMeeting"]').click();new=next(x for x in frame.evaluate('__v33Test.rows()') if x['key']=='generalMeeting');assert new['count']==2 and new['attendance']==45;assert frame.evaluate("__v33Test.old()")==3
+ assert 'সাধারণ সভা' in frame.evaluate('__v33Test.print()')
+ frame.locator('[data-nav="plan"]').first.evaluate('(e)=>e.click()');assert frame.locator('#plan [data-field^="gradeTargets."]').count()==0;assert 'মাসশেষে সাংগঠনিক মানভিত্তিক মোট টার্গেট (জন)' not in frame.locator('#plan').inner_text();assert 'মানোন্নয়নের পরিকল্পনা' in frame.locator('#plan').inner_text()
+ print('PASS V33 programme aggregation, missing attendance, manual addition, custom/annual periods, historical reconciliation, print source and planning cleanup')
+ frame.locator('[data-nav="programs"]').first.evaluate('(e)=>e.click()');page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(200);assert frame.locator('.program-calendar').is_visible();print('PASS unit Saturday-first, four views, announcement save, attendance exclusion, programme count exclusion, entry filter, mobile-width render')
+ assert not errors,errors
+ print('PASS no uncaught browser errors during scenario; external requests blocked')
+ browser.close()
