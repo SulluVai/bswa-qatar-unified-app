@@ -1,0 +1,14 @@
+# V36 RC1 change register
+
+| Reference | Changes in this candidate | Remaining verification or limitation |
+|---|---|---|
+| V36-01 | Centered maintenance landing, original logo, bilingual toggle, theme, optional reopening time, social shortcuts and preserved admin login | Verify actual maintenance locks/reopening and mobile |
+| V36-02 | Directory PDF grouping, human-readable filters, statistics, group totals, serials, bilingual name lines, conditional landscape, repeated table headings, footer, one generated PDF for preview/print/download/share | Inspect real-device rendering, long fields, wide landscape and print viewer |
+| V36-03 | Bismillah and standardized organization heading in personal and unit prints, directory/native PDFs, receipts and shared-report page | Verify Arabic shaping and every output type on actual devices; complete print/share parity not certified |
+| V36-04 | Member-linked approval snapshot and Firestore rule extension; canonical member checks, authorized unit edits, historical identity handling, immutable records and existing invalidation/revocation | Admin must verify linked member identity; roster is legacy JSON and rules cannot parse it. Verification uses trusted administrator projection bound to source revisions. New rules require emulator compilation and tests. |
+| V36-05 | Desktop daily and plan two-column layout, preserved existing fields, compact date picker, weekly date navigation, removal of duplicated day controls, mobile layout retained | User acceptance on real mobile/desktop |
+| V36-08 | Shared hub header design, real logo, mobile Settings and notifications, desktop shortcuts, social icons moved out of header | Device testing |
+| V36-09 | Context-specific quick settings and full-page-style master settings, Advanced Settings sidebar shortcut, shared common settings, default authorized unit preference | Some advanced categories open original controls rather than rewrite them; role and sync checks required |
+| V36-10 | Sidebar Help Center, bilingual searchable guide topics, contextual help, permission-aware display | Context help opens module topic; real screenshot tutorials and exhaustive instructions not complete; official support contact, feedback submission and admin article publishing pending separate specification |
+
+V36-06 and V36-07 deferred to V37. No new full unit monthly plan or full personal navigation redesign. No live data migration, finance reset, authentication change or deployment performed.

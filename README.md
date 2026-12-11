@@ -1,2 +1,3 @@
-# bswa-qatar-unified-app
-BSWA Qatar Unified Management & Personal Reporting System
+# BSWA Qatar Unified App
+
+**V36 RC1 — testing required.** See [START_HERE_V36.md](START_HERE_V36.md) for GitHub import, isolated security tests and deployment gates. [Change register](CHANGELOG_V36.md) · [QA](QA_V36.md) · [Roadmap](ROADMAP.md) · [Testing checklist](TESTING_CHECKLIST.md) · [Development rules](DEVELOPMENT_RULES.md) · [Deployment](DEPLOYMENT.md). Historic V35 and earlier documents remain for reference, not as current deployment instructions.

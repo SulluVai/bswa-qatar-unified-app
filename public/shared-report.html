@@ -1,7 +1,104 @@
 <!doctype html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>BSWA • Shared Monthly Report</title><style>
 :root{font-family:system-ui,'Noto Sans Bengali',sans-serif;color:#143145;background:#f1f6f7}body{margin:0}.wrap{max-width:1100px;margin:auto;padding:20px}header{background:#093c57;color:white;padding:20px;border-radius:16px;margin:14px 0}header h1{font-size:22px;margin:0 0 4px}header p{margin:5px 0;font-size:13px}.card{background:white;border:1px solid #c4d8e0;border-radius:14px;padding:18px;margin:15px 0;box-shadow:0 6px 18px #073d6110}h2{font-size:18px;margin:0 0 12px}.mute{color:#546879;font-size:13px}.tablewrap{overflow-x:auto}table{border-collapse:collapse;min-width:620px;width:100%;font-size:13px}th,td{border:1px solid #d4e3e8;padding:8px;text-align:center}th{background:#e6f1f4}tr:nth-child(even){background:#f7fafb}.btn{border:0;background:#096b86;color:#fff;border-radius:9px;padding:10px 18px;font-weight:700;cursor:pointer}.btn:disabled{opacity:.5}.neutral{border:1px solid #b5d3db;background:#fff;color:#08485d}.status{font-weight:650}label{display:block;font-weight:600;margin:10px 0 4px}input,textarea{width:100%;box-sizing:border-box;border:1px solid #a7c6d1;border-radius:8px;padding:12px;font:inherit}textarea{min-height:110px}#feedback article{border-top:1px solid #e0eaed;padding:8px 0}#feedback strong{font-size:13px}#feedback p{white-space:pre-wrap;overflow-wrap:anywhere}#content[hidden],#feedbackCard[hidden]{display:none!important}.foot{font-size:12px;color:#72848f;text-align:center;margin:30px 0}@media print{.no-print{display:none!important}body{background:#fff}.card{box-shadow:none}header{color:black;background:white;border:1px solid #ccc}}@media(max-width:680px){.wrap{padding:9px}.card{padding:12px}header h1{font-size:18px}}
-</style></head><body><div class="wrap"><header><h1>BSWA Qatar · ব্যক্তিগত মাসিক রিপোর্ট</h1><p>Share link · View-only report snapshot · Comments &amp; Suggestions</p></header><div class="card"><p class="status" id="status" role="status">Loading report…</p><p class="mute">This link is available only until its selected expiration. Do not redistribute without the report owner's permission.</p><button class="btn neutral no-print" id="printBtn" type="button" hidden>Print report</button></div><main id="content" hidden><section class="card"><h2 id="reportTitle"></h2><p class="mute" id="description"></p><div class="tablewrap" id="reportTable"></div><div class="tablewrap" id="totalsTable"></div></section><section class="card" id="feedbackCard"><h2>মন্তব্য ও পরামর্শ / Comments and Suggestions</h2><p class="mute">Comments are visible to others with this link and the report owner. Your name and comment will be public to link holders.</p><div id="feedback"></div><form id="commentForm" class="no-print"><label for="author">Your name / মন্তব্যকারীর নাম</label><input id="author" type="text" maxlength="120" required autocomplete="name"><label for="comment">Comment / মন্তব্য</label><textarea id="comment" maxlength="1500" required></textarea><p class="mute">One submission per browser is encouraged. No account is required; misuse can be reported to the report owner.</p><button class="btn" id="send" type="submit">Submit comment / মন্তব্য পাঠান</button><p class="status" id="submitStatus" role="status"></p></form></section></main><footer class="foot">BSWA Qatar · Temporary monthly report share · Powered by Firebase</footer></div><script src="./firebase-config.js"></script><script type="module">
+.v36-shared-bismillah{text-align:center;font-family:"Noto Naskh Arabic",Arial,sans-serif;font-size:18px}.v36-shared-brand{display:flex;align-items:center;justify-content:center;gap:14px}.v36-shared-brand svg path{fill:currentColor}.v36-shared-brand svg{color:#d6edec!important}@media print{.v36-shared-brand svg{color:#0c4566!important}#status,.card:has(#status){display:none!important}}
+</style></head><body><div class="wrap"><header><div class="v36-shared-bismillah" dir="rtl" lang="ar">بسم الله الرحمن الرحيم</div><div class="v36-shared-brand"><svg class="v36-shared-logo" style="width:40px;height:46px;display:block;color:#0c4566" viewBox="0 0 667 769" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<!-- Generator: Adobe Illustrator 28.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 667 769" style="enable-background:new 0 0 667 769;" xml:space="preserve">
+<style type="text/css">
+	.st0{opacity:0.846;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st1{opacity:0.962;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st2{opacity:0.981;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st3{opacity:0.979;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st4{opacity:0.836;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st5{opacity:0.845;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st6{opacity:0.967;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st7{opacity:0.7;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st8{opacity:0.722;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st9{opacity:0.913;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st10{opacity:0.81;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st11{opacity:0.719;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st12{opacity:0.972;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st13{opacity:0.948;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st14{opacity:0.947;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st15{opacity:0.677;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+	.st16{opacity:0.961;fill-rule:evenodd;clip-rule:evenodd;enable-background:new    ;}
+</style>
+<g id="BsWA">
+	<path class="st0" d="M320.5,67.5c8.7-0.3,17.4,0,26,1c0.9,2.6,1.2,5.3,1,8c-9.6,0.9-19.3,1.3-29,1
+		C318.8,74.1,319.5,70.7,320.5,67.5z"/>
+	<path class="st1" d="M318.5,81.5c9-0.2,18,0,27,0.5c0.7,1.4,1.2,2.9,1.5,4.5c-0.2,48.7-0.7,97.3-1.5,146c-10.6-3-21.1-2.7-31.5,1
+		c-1.3-0.6-2.1-1.6-2.5-3C313.9,180.9,316.2,131.2,318.5,81.5z"/>
+	<path class="st2" d="M175.5,127.5c37.1,4.2,69.4,18.7,97,43.5c13.5,13.4,23,29.2,28.5,47.5c1.8,5.6,2.5,11.2,2,17
+		c-29.6,18.6-42,45.3-37,80c9.9,32.1,31.5,49.4,65,52c24.4-1.4,43.1-12.4,56-33c16.9-36.1,10.1-66.9-20.5-92.5
+		c-4.7-2.1-8.1-5.4-10-10c6.4-32.2,23.1-57.5,50-76c23-16,48.3-25,76-27c2.3,4.9,3.5,10,3.5,15.5c0.6,62.7,0.1,125.3-1.5,188
+		c-50.9,8.5-91.7,33.2-122.5,74c-10.3,15-18,31.3-23,49c-2.7,11.4-5.7,22.8-9,34c-3.6-12.5-7-25.2-10-38c-9.5-33.1-28-60-55.5-80.5
+		c-24.8-18.5-52.5-30.8-83-37c-2.7-0.8-5.2-1.9-7.5-3.5c-1.9-27.3-2.8-54.6-2.5-82c0.1-29,0.6-58,1.5-87
+		C173.2,150.1,174,138.8,175.5,127.5z"/>
+	<path class="st3" d="M106.5,181.5c11.1-0.4,22.1,0.1,33,1.5c3.8,2.8,7.3,6,10.5,9.5c0.1,44.3,0.8,88.7,2,133
+		c1.2,12.2,7.4,20.7,18.5,25.5c18.6,3.9,36.6,9.5,54,17c34.9,18.3,61.1,45.1,78.5,80.5c1,2.2,1.5,4.6,1.5,7c-1.4,0.2-2.7,0-4-0.5
+		c-14.5-12.8-30.9-22.8-49-30c-15.5-5.7-31.3-10.2-47.5-13.5c-27.4-4.8-54.9-9-82.5-12.5c-5.6-1.6-10.1-4.7-13.5-9.5
+		C106.5,320.2,106,250.9,106.5,181.5z"/>
+	<path class="st4" d="M323.5,308.5c-0.7,0-1,0.3-1,1c-0.7,0-1,0.3-1,1c-2.3,0.9-4.6,1.1-7,0.5c-3.1-1.6-5.8-3.8-8-6.5
+		c-1.8,0.6-3.3,1.6-4.5,3c-3.1,5.7-6.9,10.9-11.5,15.5c-8.3,1.7-12.3-1.6-12-10c0.2-4.6,1-9.1,2.5-13.5c1-0.8,2.2-1.2,3.5-1
+		c0.1,3.7,0.6,7.4,1.5,11c0.6,0.5,1.2,0.9,2,1c6.1-5.1,12-10.6,17.5-16.5c1.3-0.7,2.7-0.7,4,0c1.7,2.3,3.3,4.7,5,7
+		c4.7,2.5,7,1,7-4.5c-5.2-15.2-0.2-25,15-29.5c4.7-0.2,9.4,0.3,14,1.5c-1.4,4.8-4.1,8.8-8,12c-1-1.5-1.3-3.2-1-5
+		c-5.3-0.4-10.2,0.9-14.5,4c-1,1.9-1.5,3.9-1.5,6c1.6,5.2,2.1,10.6,1.5,16C326.3,304.1,325.2,306.5,323.5,308.5z"/>
+	<path class="st5" d="M321.5,310.5c0.7,0,1-0.3,1-1c0.7,0,1-0.3,1-1c1.8,2,3.2,4.5,4,7.5c1.9,0.2,3.4-0.7,4.5-2.5
+		c-0.1-10-0.1-20,0-30c1.5-4.2,3.8-4.8,7-2c1.6,2.4,3.1,4.9,4.5,7.5c-3.7,3.4-4.9,7.6-3.5,12.5c1.9-2.1,4.1-2.4,6.5-1
+		c0.6,5.4,1.4,10.7,2.5,16c1.4,0.9,2.9,1.2,4.5,1c-0.2-6.3,0-12.7,0.5-19c2.3-0.9,4.3-0.2,6,2c0.3,5.7,0.7,11.3,1,17
+		c1.3,1.3,2.7,1.3,4,0c-0.6-4.8-1.4-9.6-2.5-14.5c0.8-11.5,3.5-12.2,8-2c-0.5,1.6-1.2,3.1-2,4.5c4,6.7,4.8,13.7,2.5,21
+		c-4.1,2.6-8.2,2.6-12.5,0c-5.7,5.6-10.9,5.3-15.5-1c-1.1-4.2-1.8-8.6-2-13c-1.1,8.2-2.1,16.6-3,25c-0.6,2.4-2.1,3.4-4.5,3
+		c0.2-5,0-10-0.5-15c-1.4,2.9-3.6,4.9-6.5,6c-1.6-0.5-2.8-1.5-3.5-3C320.5,322.6,320,316.6,321.5,310.5z"/>
+	<path class="st6" d="M526.5,181.5c9.3,0,18.7,0,28,0c0.5,69.1,0,138.1-1.5,207c-3.7,5.1-8.6,8.6-14.5,10.5
+		c-35.4,3.9-70.4,9.9-105,18c-28.6,6.5-53.6,19.5-75,39c-0.9,0.5-1.9,0.6-3,0.5c15.7-42.9,44.7-73.4,87-91.5
+		c15.2-6.1,30.9-10.7,47-14c12.8-5.2,19-14.7,18.5-28.5c0.6-43.7,1.3-87.3,2-131C514.4,186.2,519.9,182.9,526.5,181.5z"/>
+	<path class="st7" d="M354.5,269.5c1,0,2,0,3,0c0.2,3,0,6-0.5,9c-0.4,0.5-0.9,0.8-1.5,1C354.5,276.2,354.2,272.9,354.5,269.5z"/>
+	<path class="st8" d="M308.5,277.5c1.2,0.7,1.9,1.8,2,3.5c-0.2,1.2-0.3,2.3-0.5,3.5c-2.6,2.7-5.4,5-8.5,7c-1.3-2.7-1.3-5.3,0-8
+		C303.9,281.4,306.2,279.4,308.5,277.5z"/>
+	<path class="st9" d="M330.5-0.5c0.7,0,1.3,0,2,0c-0.2,3.8,0.3,7.4,1.5,11c0.3-2,0.7-4,1-6c0.3,0.3,0.7,0.7,1,1
+		c5.2,8.8,10.7,17.3,16.5,25.5c-2.2,10.9-4.9,21.6-8,32c-8,0.5-16,0.7-24,0.5c-0.7-11.3-3-22.3-7-33c3.9-6.4,8.1-12.8,12.5-19
+		C328,7.7,329.5,3.7,330.5-0.5z M331.5,25.5c6.2,1.5,7.5,5,4,10.5c-4.3,1.5-6.6,0-7-4.5C329.5,29.5,330.5,27.5,331.5,25.5z"/>
+	<path class="st10" d="M376.5,279.5c1-0.1,1.8,0.2,2.5,1c1.8,3.7,3.7,7.3,5.5,11c-2.3,2.1-3.9,4.6-5,7.5c1.3,12.5,0.8,25-1.5,37.5
+		c-0.7,2.9-2.5,4.2-5.5,4c2.5-16.1,2.5-32.3,0-48.5c0.2-1.8,0.3-3.7,0.5-5.5C374.2,284.1,375.4,281.8,376.5,279.5z"/>
+	<path class="st11" d="M350.5,282.5c1.4,0.5,2.4,1.5,3,3c0.9-0.8,1.2-1.8,1-3c2.1,0.1,3.6,1.1,4.5,3c0.5-0.9,0.6-1.9,0.5-3
+		c1,0,2,0,3,0c0.3,2.6-0.1,5.1-1,7.5c-2.9,0.3-5.7,0.8-8.5,1.5C349.9,289.2,349,286.2,350.5,282.5z"/>
+	<path class="st12" d="M64.5,437.5c36.1,5.1,72.1,10.6,108,16.5c33.6,5.2,66.3,13.9,98,26c12.8,5.5,24,13.3,33.5,23.5
+		c3.5,5.5,6.3,11.3,8.5,17.5c11.7,0.8,23.3,0.7,35-0.5c4.2-11.6,11.2-21.1,21-28.5c15.6-9.6,32.3-17,50-22
+		c50.4-13,101.4-22.7,153-29c8.3-1.3,16.6-1.6,25-1c7,4.5,8.9,10.7,5.5,18.5c-1.6,1.5-3.4,2.7-5.5,3.5c-41.4,6.7-82.8,14-124,22
+		c-23.4,5-45.8,13-67,24c45.6-11.6,91.9-19.3,139-23c14.3-1.7,28.6-2.7,43-3c24,22,48,44,72,66c-197,1.6-394,1.9-591,1
+		c-22.7-0.2-45.3-0.7-68-1.5c23.5-22,47.2-43.9,71-65.5c61.1,3.2,121.4,11.5,181,25c-19.4-9.9-39.7-17.2-61-22
+		c-12.9-3.1-25.9-5.7-39-8c-30.1-4.4-60.1-9.4-90-15c-6.6-3.9-8.4-9.4-5.5-16.5C59,442.3,61.5,439.6,64.5,437.5z"/>
+	<path class="st13" d="M252.5,768.5c-14.7,0-29.3,0-44,0c-9.8-0.9-19.4-2.9-29-6c-1.2-15-1.3-30-0.5-45c-0.2-7.4,2.5-8.8,8-4
+		c5.3,15.9,14.4,29.1,27.5,39.5c11.5,5.4,23.5,6.8,36,4c16.3-4.7,23.5-15.5,21.5-32.5c-3.1-8.4-8.3-15.2-15.5-20.5
+		c-16.5-10.4-33.5-20.1-51-29c-20.5-13.4-29-32.2-25.5-56.5c4.4-17.4,15.2-28.6,32.5-33.5c26.2-3.3,52.4-3.2,78.5,0.5
+		c1,17.8,0.6,35.4-1,53c-3.5,1.6-6.1,0.6-8-3c-4.3-14.2-11.8-26.3-22.5-36.5c-14.2-8.2-28.5-8.6-43-1c-8.5,8.3-11,18.1-7.5,29.5
+		c5.9,9.3,13.8,16.4,23.5,21.5c18.2,8.2,35.2,18.2,51,30c16.1,15.4,20.9,33.9,14.5,55.5C289,754.1,273.8,765.4,252.5,768.5z"/>
+	<path class="st14" d="M666.5,761.5c0,1,0,2,0,3c-25.9,3.6-51.9,3.9-78,1c-0.2-1.6,0.1-3.1,1-4.5c5.4-1.5,10.4-3.9,15-7
+		c1.3-1.9,2.3-3.9,3-6c-2.6-11.9-6.5-23.4-11.5-34.5c-0.8-1.3-2-2-3.5-2c-13.9,3.2-27.9,4-42,2.5c-10.5-2.8-16.3-9.7-17.5-20.5
+		c-0.7-6.7-0.4-13.4,1-20c9.2-30.4,19.5-60.4,31-90c6.7-1.4,13.4-1.1,20,1c16.2,42.9,32.2,85.9,48,129c4.6,11.8,9.6,23.5,15,35
+		c1.1,2.1,2.6,3.9,4.5,5.5C657.4,756.3,662,758.8,666.5,761.5z M560.5,622.5c2.5,2,4.4,4.7,5.5,8c9,23.5,17.5,47.2,25.5,71
+		c-0.2,0.6-0.5,1.1-1,1.5c-11.6,1.6-23.3,1.9-35,1c-5.8-1.8-9.6-5.6-11.5-11.5c-1.9-6.3-1.9-12.7,0-19
+		C548.6,656.2,554.1,639.2,560.5,622.5z"/>
+	<path class="st15" d="M306.5,312.5c5.1,3.1,5,6.1-0.5,9c-1.8-0.5-3-1.7-3.5-3.5C303.6,316,305,314.2,306.5,312.5z"/>
+	<path class="st16" d="M-0.5,765.5c0-1.7,0-3.3,0-5c7.7-1.1,14.2-4.4,19.5-10c0.7-49.3,0.7-98.7,0-148c-3.1-2.1-6-4.6-8.5-7.5
+		c-3.6-1.7-7.3-3.2-11-4.5c0-1,0-2,0-3c5.2-1.5,10.5-2.4,16-2.5c24-0.7,48-0.7,72,0c9.1,0.3,18.1,1.3,27,3c19,7,28.6,20.7,29,41
+		c-0.1,16.2-7.1,28.2-21,36c-5.3,2-10.7,4-16,6c39,5.2,53.9,27.1,44.5,65.5c-3,9.9-9.2,17.1-18.5,21.5c-9,4.9-18.7,7.6-29,8
+		C68.8,768.1,34.1,768-0.5,765.5z M53.5,593.5c11.9,0.9,23.9,1.7,36,2.5c14.4,6,20.1,16.8,17,32.5c0.6,9.3-0.6,18.3-3.5,27
+		c-5.5,7.6-13,11.5-22.5,11.5c-9,0.5-18,0.7-27,0.5C53.5,642.8,53.5,618.2,53.5,593.5z M53.5,677.5c12.4-0.4,24.7,0.1,37,1.5
+		c12.8,2.1,21.3,9.3,25.5,21.5c3,13.4,2.7,26.7-1,40c-3.7,7.4-9.5,12.2-17.5,14.5c-15.4,4.4-29.7,2.2-43-6.5
+		C53.5,724.8,53.2,701.2,53.5,677.5z"/>
+	<path class="st14" d="M315.5,584.5c20.4-0.5,40.7,0.2,61,2c0.2,1.3-0.2,2.5-1,3.5c-9.6,2.6-14.1,8.7-13.5,18.5
+		c10.8,38.6,23.3,76.6,37.5,114c3-5.1,5.5-10.4,7.5-16c6.8-19.8,13.7-39.7,20.5-59.5c-4.3-16.2-9.8-32.1-16.5-47.5
+		c-3.3-4.1-7.4-6.7-12.5-8c-2.4-2-2.4-3.8,0-5.5c20.6-1.6,41.3-1.9,62-1c2.7,0.3,5.4,0.8,8,1.5c1.3,1.8,0.9,3.3-1,4.5
+		c-12.5,2.1-17.3,9.3-14.5,21.5c9.8,37.8,21.8,74.8,36,111c13.9-37,25.8-74.7,35.5-113c-1.3-10.4-6.9-16.9-17-19.5
+		c-1.8-4.5-0.1-6.5,5-6c11.3-0.7,22.7-0.7,34,0c4.6-0.6,6.4,1.2,5.5,5.5c-2.2,1.4-4.2,3.1-6,5c-3.5,6.4-6.5,13.1-9,20
+		c-17.5,50.1-34.4,100.4-50.5,151c-6.6,0.3-13.1,0-19.5-1c-10.8-33-22.3-65.6-34.5-98c-2.3,3.3-4.2,7-5.5,11
+		c-9.8,28.9-19.3,57.9-28.5,87c-6.7,1.3-13.3,1.3-20,0c-17.5-52.1-35.4-104.1-53.5-156c-3.9-8.6-9.9-15.2-18-20
+		c-0.7-1.1-0.6-2.1,0.5-3C310.3,585.9,313,585.3,315.5,584.5z"/>
+</g>
+</svg><h1>বাংলাদেশ স্টুডেন্ট ওয়েলফেয়ার এসোসিয়েশন</h1></div><p>ব্যক্তিগত মাসিক রিপোর্ট</p><p>Share link · View-only report snapshot · Comments &amp; Suggestions</p></header><div class="card"><p class="status" id="status" role="status">Loading report…</p><p class="mute">This link is available only until its selected expiration. Do not redistribute without the report owner's permission.</p><button class="btn neutral no-print" id="printBtn" type="button" hidden>Print report</button></div><main id="content" hidden><section class="card"><h2 id="reportTitle"></h2><p class="mute" id="description"></p><div class="tablewrap" id="reportTable"></div><div class="tablewrap" id="totalsTable"></div></section><section class="card" id="feedbackCard"><h2>মন্তব্য ও পরামর্শ / Comments and Suggestions</h2><p class="mute">Comments are visible to others with this link and the report owner. Your name and comment will be public to link holders.</p><div id="feedback"></div><form id="commentForm" class="no-print"><label for="author">Your name / মন্তব্যকারীর নাম</label><input id="author" type="text" maxlength="120" required autocomplete="name"><label for="comment">Comment / মন্তব্য</label><textarea id="comment" maxlength="1500" required></textarea><p class="mute">One submission per browser is encouraged. No account is required; misuse can be reported to the report owner.</p><button class="btn" id="send" type="submit">Submit comment / মন্তব্য পাঠান</button><p class="status" id="submitStatus" role="status"></p></form></section></main><footer class="foot">BSWA Qatar · Temporary monthly report share · Powered by Firebase</footer></div><script src="./firebase-config.js"></script><script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import{getFirestore,connectFirestoreEmulator,doc,getDoc,collection,onSnapshot,addDoc,serverTimestamp}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 const el=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

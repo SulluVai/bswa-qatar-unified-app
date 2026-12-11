@@ -1,0 +1,10 @@
+# BSWA roadmap
+
+## V36 — release candidate
+Approved references 01–05, 08–10. See CHANGELOG_V36.md and QA_V36.md for actual delivery and gates. Finish verification and any accepted release blockers before production.
+
+## V37 — carried forward as requested
+- Former V36-06: Unit Management Monthly Plan responsive redesign (desktop and mobile).
+- Former V36-07: Personal Reporting responsive header and navigation redesign, beyond the already approved shared top bar, date strip and sidebar shortcuts.
+
+Do not implement these in V36. Confirm detailed V37 scope before coding. Pending specification: support/feedback contact and workflow, administrator-managed help articles. Prior optional items (previous-month plan copy, comment notification, audit export and historical audit details) are not automatically approved. Complete the V36 release gates independently of V37.

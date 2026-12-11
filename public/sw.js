@@ -1,5 +1,5 @@
-/* BSWA Qatar Unified App V35 — cache only public app shell; personal Firebase records are never put in Cache Storage. */
-const VERSION='bswa-qatar-v35-shell-1';
+/* BSWA Qatar Unified App V36 — cache only public app shell; personal Firebase records are never put in Cache Storage. */
+const VERSION='bswa-qatar-v36-shell-1';
 const SHELL=['/','/index.html','/hub-cloud-bridge.js','/firebase-config.js','/cloud-runtime.mjs','/finance-v33-core.mjs','/finance-v33-runtime.mjs','/finance-v33-ui.js','/admin-backup.mjs','/v34-maintenance.mjs','/v34-maintenance-core.mjs','/v35-history.js','/shared-report.html','/pwa-install.js','/vendor/bswa-native-pdf.js','/vendor/bswa-qr.js','/manifest.webmanifest','/icons/bswa-192.png','/icons/bswa-512.png','/icons/bswa-maskable-512.png','/icons/apple-touch-icon.png','/icons/bswa-light-64.png','/icons/bswa-dark-64.png','/icons/favicon-32.png'];
 self.addEventListener('install', event=>{
  event.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));

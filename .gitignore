@@ -1,14 +1,9 @@
-# Dependencies
 node_modules/
-
-# Firebase cache and emulator data
 .firebase/
 firebase-export-*/
 emulator-data/
 *-debug.log
 *.log
-
-# Credentials and secrets
 .env
 .env.*
 !.env.example
@@ -17,15 +12,11 @@ emulator-data/
 *credentials*.json
 *.pem
 *.key
-
-# Private operational backups
 *Operational_Backup*
 *Personal_Report_Backup*
 *backup*.json
 backups/
 private/
-
-# Temporary files
 *.zip
 __pycache__/
 .DS_Store
