@@ -8,7 +8,7 @@ const PROJECT=window.BSWA_FIREBASE_CONFIG?.projectId||'';
 const safe=path=>/^(accounts\/[^/]+|configuration\/[^/]+|personalData\/[^/]+\/items\/[^/]+|unitData\/[^/]+\/items\/[^/]+|siteData\/default\/items\/[^/]+|publicCalendar\/[^/]+|memberProfiles\/[^/]+|notifications\/[^/]+\/items\/[^/]+|conflicts\/[^/]+|syncIssues\/[^/]+|usernameClaims\/[^/]+|activityHistory\/[^/]+)$/.test(path);
 const financeExportOnly=path=>/^financeV33(?:Transactions\/[^/]+|Counters\/[^/]+|NotificationReads\/[^/]+\/items\/[^/]+)$/.test(path);
 const maintenanceExportOnly=path=>/^v34(?:MaintenanceLog|FinanceRecoveryLog)\/[^/]+$/.test(path)||path==='configuration/v34Maintenance';
-const v35ExportOnly=path=>/^(unitReportApprovals\/[^/]+|reportShares\/[^/]+(?:\/comments\/[^/]+)?)$/.test(path);
+const v35ExportOnly=path=>/^(memberApprovalIdentities\/[^/]+|unitReportApprovals\/[^/]+|reportShares\/[^/]+(?:\/comments\/[^/]+)?)$/.test(path);
 const validBackupPath=path=>safe(path)||financeExportOnly(path)||maintenanceExportOnly(path)||v35ExportOnly(path);
 const H=window.BSWAHub;
 function cloud(){const c=window.BSWACloud;if(!c?.ready||!c.getDatabase?.())throw Error('Firebase is not connected');if(H.current()?.role!=='admin')throw Error('Administrator access required');if(!navigator.onLine)throw Error('Connect to the internet first');return {db:c.getDatabase(),uid:c.getUser()};}
@@ -33,7 +33,7 @@ async function backup(){const {db,uid}=cloud();if(busy)return;busy=true;
   const accounts=await readCollection(db,'accounts');
   const scopes=new Set(['main',...H.unitRegistry().map(x=>x.id)]);
   for(const x of accounts){for(const id of x.data.access?.units||[])if(id!=='*')scopes.add(id);for(const id of Object.keys(x.data.access?.unitPermissions||{}))scopes.add(id)}
-  const paths=['configuration','usernameClaims','siteData/default/items','memberProfiles','publicCalendar','conflicts','syncIssues','activityHistory','v34MaintenanceLog','v34FinanceRecoveryLog','unitReportApprovals','reportShares'];const activated=await getDoc(doc(db,'configuration','financeV33'));const hasFinance=activated.exists()&&activated.data().active===true;if(hasFinance)paths.push('financeV33Transactions','financeV33Counters');
+  const paths=['configuration','usernameClaims','siteData/default/items','memberProfiles','publicCalendar','conflicts','syncIssues','activityHistory','v34MaintenanceLog','v34FinanceRecoveryLog','unitReportApprovals','memberApprovalIdentities','reportShares'];const activated=await getDoc(doc(db,'configuration','financeV33'));const hasFinance=activated.exists()&&activated.data().active===true;if(hasFinance)paths.push('financeV33Transactions','financeV33Counters');
   for(const s of scopes)paths.push('unitData/'+s+'/items');
   for(const a of accounts){const u=a.data.uid||a.path.split('/')[1];paths.push('personalData/'+u+'/items','notifications/'+u+'/items');if(hasFinance)paths.push('financeV33NotificationReads/'+u+'/items')}
   const docs=[...accounts];for(const p of paths){docs.push(...await readCollection(db,p))}

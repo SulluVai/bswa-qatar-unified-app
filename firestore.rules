@@ -488,12 +488,48 @@ service cloud.firestore {
         allow update, delete: if false;
       }
     }
+    // V36: admin-verified projection of the legacy JSON roster. The rules
+    // cannot parse the roster payload, so the attestation is explicitly
+    // reviewed by an administrator, and expires on either source revision change.
+    function v36MemberPath(pid) { return /databases/$(database)/documents/memberProfiles/$(pid); }
+    function v36IdentityPath(pid) { return /databases/$(database)/documents/memberApprovalIdentities/$(pid); }
+    function v36RosterPath(unit) { return /databases/$(database)/documents/unitData/$(unit)/items/d524e2d0191e9525e4cad7ef804557a4c4c25abdac6905d12808185b323fba25; }
+    function v36IdentityMatches(pid, i) {
+      let m = get(v36MemberPath(pid)).data;
+      let roster = get(v36RosterPath(i.unitId)).data;
+      return i is map && i.keys().hasOnly(['personId','fullName','unitId','unitName','responsibility','category','memberRevision','rosterRevision'])
+        && i.keys().size()==8 && i.personId==pid && m.personId==pid && m.ownerUid is string && m.ownerUid.size()>0
+        && i.fullName is string && i.fullName.size()>0 && i.fullName.size()<=240 && i.fullName==m.fields.fullName
+        && i.unitId==m.unitId && i.category==m.fields.category && i.category in ['member','sathi','sathiCandidate','kormi','supporter','friend','other','unassigned']
+        && i.unitName is string && i.unitName.size()>0 && i.unitName.size()<=120
+        && i.responsibility is string && i.responsibility.size()<=240
+        && i.memberRevision==m.revision && i.rosterRevision==roster.revision
+        && roster.deleted==false && roster.key=='BSWA_UNIT_V2::user-bswa-organization-v10::ROSTER';
+    }
+    match /memberApprovalIdentities/{pid} {
+      allow get: if admin() || (signed() && get(accountPath()).data.personId==pid);
+      allow list: if admin();
+      allow create, update: if admin() && v34GeneralWrite()
+        && request.resource.data.keys().hasOnly(['identity','verifiedBy','verifiedAt'])
+        && request.resource.data.keys().size()==3
+        && request.resource.data.verifiedBy==request.auth.uid && request.resource.data.verifiedAt==request.time
+        && v36IdentityMatches(pid,request.resource.data.identity);
+      allow delete: if false;
+    }
+    function v36ApprovalActor(d) {
+      let pid = get(accountPath()).data.get('personId','');
+      return pid is string && pid.size()>0 && d.memberIdentity.personId==pid
+        && get(v36MemberPath(pid)).data.ownerUid==request.auth.uid
+        && get(v36IdentityPath(pid)).data.identity==d.memberIdentity
+        && v36IdentityMatches(pid,d.memberIdentity)
+        && d.actorName==d.memberIdentity.fullName;
+    }
     match /unitReportApprovals/{id} {
       allow read: if unitAllowed(resource.data.unitId,false);
       allow create: if v34GeneralWrite() && signed() && unitAllowed(request.resource.data.unitId,true)
-        && request.resource.data.keys().hasOnly(['unitId','period','digest','snapshot','actorUid','actorName','createdAt','comment','active'])
-        && request.resource.data.keys().size()==9 && request.resource.data.actorUid==request.auth.uid
-        && request.resource.data.actorName==get(accountPath()).data.username
+        && request.resource.data.keys().hasOnly(['unitId','period','digest','snapshot','actorUid','actorName','createdAt','comment','active','memberIdentity'])
+        && request.resource.data.keys().size()==10 && request.resource.data.actorUid==request.auth.uid
+        && v36ApprovalActor(request.resource.data)
         && request.resource.data.createdAt==request.time && request.resource.data.active==true
         && request.resource.data.period.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
         && request.resource.data.digest.matches('^[a-f0-9]{64}$')

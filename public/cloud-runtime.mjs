@@ -4,7 +4,7 @@
 import {installFinance} from './finance-v33-runtime.mjs';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,setPersistence,browserLocalPersistence,EmailAuthProvider,reauthenticateWithCredential,updatePassword,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,query,where,getDoc,getDocs,getDocsFromServer,runTransaction,setDoc,updateDoc,serverTimestamp,Timestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,query,where,getDoc,getDocFromServer,getDocs,getDocsFromServer,runTransaction,setDoc,updateDoc,serverTimestamp,Timestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 const H=window.BSWAHub,C=window.BSWA_FIREBASE_CONFIG,L=localStorage;
 const $=id=>document.getElementById(id),SHARED=H._sharedPrefix,PUBLIC='BSWA_QATAR_PORTAL_V1_CONTENT';
 const parse=(s,d)=>{try{let v=JSON.parse(s);return v===null?d:v}catch{return d}};
@@ -458,7 +458,25 @@ async function listReportShares(version,year,month){if(!uid||!account)throw Erro
 async function revokeReportShare(token){if(!uid||!account)throw Error('Sign in required');await updateDoc(doc(db,'reportShares',token),{active:false});}
 async function listUnitApprovals(unit,period){if(!uid||!H.canUnit(unit))throw Error('Unit access required');const snap=await getDocsFromServer(query(collection(db,'unitReportApprovals'),where('unitId','==',unit)));return snap.docs.map(x=>({id:x.id,...x.data()})).filter(x=>x.period===period);}
 function watchUnitApprovals(unit,period,callback,error){if(!uid||!H.canUnit(unit))throw Error('Unit access required');const owner=uid;return onSnapshot(query(collection(db,'unitReportApprovals'),where('unitId','==',unit)),{includeMetadataChanges:true},snap=>{if(uid!==owner)return;if(snap.metadata.fromCache||snap.metadata.hasPendingWrites){callback(null);return}callback(snap.docs.map(x=>({id:x.id,...x.data()})).filter(x=>x.period===period))},error);}
-async function approveUnitReport(unit,period,digest,snapshot,comment){if(!uid||!H.canEditUnit(unit)||!online)throw Error('Online unit edit access required');if(queues.length)throw Error('Wait for pending synchronization before approval.');await setDoc(doc(db,'unitReportApprovals',uuid()),{unitId:unit,period,digest,snapshot,actorUid:uid,actorName:account.username,createdAt:serverTimestamp(),comment:String(comment||'').slice(0,500),active:true});}
+async function verifyApprovalMember(accountId){
+ if(!uid||account?.role!=='admin'||!online)throw Error('Online administrator required.');
+ if(queues.length)throw Error('Wait for pending synchronization before verification.');
+ const a=(await getDocFromServer(doc(db,'accounts',accountId))).data(),pid=String(a?.personId||'');
+ if(!pid)throw Error('Link this account to a directory member first.');
+ const m=(await getDocFromServer(doc(db,'memberProfiles',pid))).data();
+ if(!m||m.ownerUid!==accountId)throw Error('Canonical membership link does not match.');
+ const r=(await getDocFromServer(await dataDoc('unit',m.unitId,SHARED+'ROSTER'))).data();
+ const rows=parse(r?.payload,[]),p=Array.isArray(rows)?rows.find(x=>x.id===pid):null;
+ if(!p||r.deleted||p.archivedAt||p.active===false||p.status==='inactive'||p.category==='wellwisher')throw Error('Active linked member not found in the server directory.');
+ const fullName=String(m.fields?.fullName||'').trim(),category=String(m.fields?.category||'');
+ if(!fullName||fullName!==String(p.fullName||'').trim()||category!==String(p.category||'')||String(p.unitId||'main')!==m.unitId)throw Error('Directory and canonical profile differ. Resolve the membership record before verification.');
+ const unitName=m.unitId==='main'?'ছাত্রবিভাগ':H.unitRegistry().find(x=>x.id===m.unitId)?.name;
+ if(!unitName)throw Error('Unknown unit.');
+ const identity={personId:pid,fullName,unitId:m.unitId,unitName,responsibility:String(p.responsibility||'').trim().slice(0,240),category,memberRevision:m.revision,rosterRevision:r.revision};
+ if(!confirm('Verify this member identity for report approvals?\n'+[fullName,unitName,identity.responsibility||'No recorded responsibility',category].join(' · ')))return false;
+ await setDoc(doc(db,'memberApprovalIdentities',pid),{identity,verifiedBy:uid,verifiedAt:serverTimestamp()});return true;
+}
+async function approveUnitReport(unit,period,digest,snapshot,comment){if(!uid||!H.canEditUnit(unit)||!online)throw Error('Online unit edit access required');if(queues.length)throw Error('Wait for pending synchronization before approval.');const pid=linkedId();if(!pid)throw Error('Link your account to an active directory member first.');const verified=(await getDocFromServer(doc(db,'memberApprovalIdentities',pid))).data()?.identity;if(!verified)throw Error('Ask Admin to verify your member identity in Access Manager before approval.');try{await setDoc(doc(db,'unitReportApprovals',uuid()),{unitId:unit,period,digest,snapshot,actorUid:uid,actorName:verified.fullName,memberIdentity:verified,createdAt:serverTimestamp(),comment:String(comment||'').slice(0,500),active:true});}catch(e){if(e.code==='permission-denied')throw Error('Approval denied. Check edit access, maintenance and whether Admin must reverify the member identity after a directory change.');throw e}}
 async function revokeUnitApproval(id){if(!uid||!online)throw Error('Online sign-in required');await updateDoc(doc(db,'unitReportApprovals',id),{active:false,revokedAt:serverTimestamp(),revokedBy:uid});}
 async function importSharedComments(version,year,month){
  if(!uid||!account)throw Error('Sign in to import comments');
@@ -548,7 +566,7 @@ if(!C||!C.apiKey||C.apiKey==='PASTE_API_KEY'||C.projectId==='YOUR_PROJECT_ID'){
   getDatabase:()=>db,getUser:()=>uid,getAccount:()=>account,getAuth:()=>auth,getPendingCount:()=>queues.filter(x=>x.state!=='blocked').length,
   register:(email,p)=>authenticate(email,p,true),login:(email,p)=>authenticate(email,p,false),logout,changeUsername,
   changePassword:async(old,next)=>{if(!auth.currentUser)throw Error('Sign in');await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,old));await updatePassword(auth.currentUser,next);return true},
-  resetPassword:email=>sendPasswordResetEmail(auth,email),updateProfile,manageAccount,createReportShare,listReportShares,revokeReportShare,listUnitApprovals,watchUnitApprovals,approveUnitReport,revokeUnitApproval,importSharedComments,subscribeSharedComments,
+  resetPassword:email=>sendPasswordResetEmail(auth,email),updateProfile,manageAccount,createReportShare,listReportShares,revokeReportShare,listUnitApprovals,watchUnitApprovals,approveUnitReport,verifyApprovalMember,revokeUnitApproval,importSharedComments,subscribeSharedComments,
   updateGuestAccess:manageGuest,migrateLegacyLinks,viewPersonal:owner=>{adminView=owner||'';watch()},open:()=>$('bswaSyncDialog').showModal()};
  onAuthStateChanged(auth,user=>{v34MaintUnsub?.();v34Maintenance={};v34MaintenanceReady=false;v34RosterReady.clear();if(!user)return;v34MaintUnsub=onSnapshot(doc(db,'configuration','v34Maintenance'),{includeMetadataChanges:true},snap=>{if(auth.currentUser?.uid!==user.uid||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;const next=snap.exists()?snap.data():{},changed=v34MaintenanceReady&&String(next.rosterEpoch||'')!==String(v34Maintenance.rosterEpoch||'');v34Maintenance=next;v34MaintenanceReady=true;if(changed){for(const q of queues)if(isRoster(q.space,q.key)&&String(q.rosterEpoch||'')!==String(next.rosterEpoch||'')){q.state='blocked';q.error='Administrative roster reset: export draft and discard this stale change.';}saveQueue();if(uid&&account)watchUnits();}window.dispatchEvent(new Event('bswa-maintenance-changed'));},e=>status('Maintenance settings: '+msg(e)));});
  installFinance({db,H,getAccount:()=>account,getUser:()=>uid,dataDoc,getPendingCount:()=>queues.length,status});

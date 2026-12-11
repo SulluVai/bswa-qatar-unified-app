@@ -1,0 +1,2 @@
+# Agent instructions
+Read PROJECT_CONTEXT.md, DEVELOPMENT_RULES.md, CURRENT_STATUS.md, ROADMAP.md and QA_V36.md before changing this repository. Use demo emulator only for automated tests. Never deploy or access production data without user authorization. Re-embed modified developer sources and verify byte parity; keep the current release notes and test evidence accurate.
