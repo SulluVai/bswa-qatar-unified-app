@@ -1,3 +1,3 @@
 # Current status
 
-V36 v36.0.0 is the user-reported stable production baseline. V37 Development 3 is a partial LOCAL-TESTING-ONLY build from supplied Dev2. Search, print range and outstanding filter improvements; GitHub source/private book data separation. All 11 roadmap areas retained, many incomplete. See START_HERE_V37_DEV3.md, V37_SCOPE_STATUS.md and QA_V37_DEV3.md. No live access, upload, merge, deployment or cloud data change. Production deploy remains blocked.
+V36 v36.0.0 is the user-reported stable production baseline. V37 Dev4 is a partial LOCAL-TESTING-ONLY build. Responsive Unit Plan and Personal navigation, new help guides and native page stacking corrections added. No live repo or Firebase access, no production writes or deployment. See START_HERE_V37_DEV4.md, V37_SCOPE_STATUS.md, QA_V37_DEV4.md. Private book data remains local only.

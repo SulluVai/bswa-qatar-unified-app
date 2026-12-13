@@ -1,0 +1,3 @@
+# V37 Dev4 handover
+
+Use the latest Dev4 local package and its code-only counterpart. Review V37_SCOPE_STATUS.md and QA_V37_DEV4.md first. Preserve agreed 11-area scope; do not downgrade features without approval. The only modified application sources are the two module source HTML files, embedded main HTML, and service worker cache version. No rules change. All local test and production guards remain. See START_HERE_V37_DEV4.md for Git and local config. Existing library data must not enter the repository or public hosting. Final V37 requires cloud security work, rights confirmation, complete reporting/signatures, support/help management and final acceptance.
