@@ -756,6 +756,60 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // V37 Package A: owner-only read markers; no notification content is stored.
+    match /v37NoticeReads/{uid}/items/{id} {
+      allow get,list: if v37LibraryOwner(uid);
+      allow create,update: if v37LibraryOwner(uid) && v37LibraryUnlocked()
+        && id.matches('^[a-f0-9]{64}$') && request.resource.data.keys().hasOnly(['readAt'])
+        && request.resource.data.readAt==request.time;
+      allow delete: if false;
+    }
+    // Optional original screenshot, created atomically with the original support ticket.
+    match /v37SupportTickets/{id}/attachments/{file} {
+      allow get: if admin() || (v37SupportAccount() && get(/databases/$(database)/documents/v37SupportTickets/$(id)).data.ownerUid==request.auth.uid);
+      allow list: if admin();
+      allow create: if v37SupportAccount() && v37LibraryUnlocked() && file=='original'
+        && !exists(/databases/$(database)/documents/v37SupportTickets/$(id))
+        && getAfter(/databases/$(database)/documents/v37SupportTickets/$(id)).data.ownerUid==request.auth.uid
+        && getAfter(/databases/$(database)/documents/v37SupportTickets/$(id)).data.revision==1
+        && request.resource.data.keys().hasOnly(['name','mime','base64','ownerUid','createdAt'])
+        && request.resource.data.ownerUid==request.auth.uid && request.resource.data.createdAt==request.time
+        && request.resource.data.name is string && request.resource.data.name.size()>0 && request.resource.data.name.size()<=100
+        && request.resource.data.mime in ['image/png','image/jpeg']
+        && request.resource.data.base64 is string && request.resource.data.base64.size()<=240000
+        && ((request.resource.data.mime=='image/png' && request.resource.data.base64.matches('^iVBORw0KGgo.*$'))
+          || (request.resource.data.mime=='image/jpeg' && request.resource.data.base64.matches('^/9j/.*$')));
+      allow update,delete: if false;
+    }
+    // Registered readers can read only the currently published revision, not old editions.
+    function v37BookCurrent(id,rev) {
+      let p=get(/databases/$(database)/documents/v37LibraryPublished/$(id)).data;
+      return p.kind=='book' && p.status=='published' && p.rightsConfirmed==true && string(p.revision)==rev;
+    }
+    match /v37BookContent/{id}/editions/{rev} {
+      allow get: if v37SupportAccount() && v37BookCurrent(id,rev);
+      allow list: if false;
+      allow create: if admin() && v37LibraryUnlocked() && v37BookCurrent(id,rev)
+        && request.resource.data.keys().hasOnly(['revision','pageCount','rightsConfirmed','createdAt'])
+        && request.resource.data.revision is int && string(request.resource.data.revision)==rev
+        && request.resource.data.rightsConfirmed==true && request.resource.data.createdAt==request.time
+        && request.resource.data.pageCount is int && request.resource.data.pageCount>=1 && request.resource.data.pageCount<=32
+        && getAfter(/databases/$(database)/documents/v37BookContent/$(id)/editions/$(rev)/pages/0).data.index==0;
+      allow update,delete: if false;
+      match /pages/{page} {
+        allow get: if v37SupportAccount() && v37BookCurrent(id,rev);
+        allow list: if false;
+        allow create: if admin() && v37LibraryUnlocked() && v37BookCurrent(id,rev)
+          && !exists(/databases/$(database)/documents/v37BookContent/$(id)/editions/$(rev))
+          && getAfter(/databases/$(database)/documents/v37BookContent/$(id)/editions/$(rev)).data.createdAt==request.time
+          && request.resource.data.keys().hasOnly(['index','body']) && request.resource.data.index is int
+          && string(request.resource.data.index)==page && request.resource.data.index>=0
+          && request.resource.data.index<getAfter(/databases/$(database)/documents/v37BookContent/$(id)/editions/$(rev)).data.pageCount
+          && request.resource.data.body is string && request.resource.data.body.size()>0 && request.resource.data.body.size()<=30000;
+        allow update,delete: if false;
+      }
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }

@@ -1,3 +1,4 @@
+import {cleanAttachment} from './v37-attachment-core.mjs';
 import {doc,collection,query,where,limit,getDocFromServer,getDocsFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import {readPaged} from './v37-paged-read.mjs';
 import {cleanTicket,cleanResponse,cleanArticle,nextRevision} from './v37-help-core.mjs';
@@ -7,7 +8,7 @@ function same(s,write=false){if(session(write).uid!==s.uid)throw Error('Account 
 async function requireAdmin(s){const a=await getDocFromServer(doc(s.db,'accounts',s.uid));same(s);if(!a.exists()||a.data().role!=='admin')throw Error('Administrator permission required.');}
 const records=s=>s.docs.map(x=>({id:x.id,...x.data()}));
 function setVersion(tx,s,ref,data){tx.set(ref,data);tx.set(doc(ref,'versions',String(data.revision)),{snapshot:data,actorUid:s.uid});}
-export async function createTicket(value){const s=session(true),d=cleanTicket(value),ref=doc(collection(s.db,'v37SupportTickets'));await runTransaction(s.db,async tx=>{same(s,true);setVersion(tx,s,ref,{...d,ownerUid:s.uid,status:'open',reply:'',reviewedBy:'',revision:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});});same(s);window.dispatchEvent(new Event('bswa-v37-support-changed'));return ref.id;}
+export async function createTicket(value,attachment=null){const s=session(true),d=cleanTicket(value),file=attachment?cleanAttachment(attachment):null,ref=doc(collection(s.db,'v37SupportTickets'));await runTransaction(s.db,async tx=>{same(s,true);setVersion(tx,s,ref,{...d,ownerUid:s.uid,status:'open',reply:'',reviewedBy:'',revision:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});if(file)tx.set(doc(ref,'attachments','original'),{...file,ownerUid:s.uid,createdAt:serverTimestamp()});});same(s);window.dispatchEvent(new Event('bswa-v37-support-changed'));return ref.id;}
 export async function listTickets(all=false){const s=session();if(all)await requireAdmin(s);const c=collection(s.db,'v37SupportTickets');const result=await readPaged(c,all?[]:[where('ownerUid','==',s.uid)],()=>same(s));same(s);return result.sort((a,b)=>(b.updatedAt?.seconds||0)-(a.updatedAt?.seconds||0));}
 export async function respondTicket(id,value,expected){const s=session(true),d=cleanResponse(value);await requireAdmin(s);const ref=doc(s.db,'v37SupportTickets',id);const revision=await runTransaction(s.db,async tx=>{same(s,true);const old=await tx.get(ref);if(!old.exists())throw Error('Request no longer exists.');const rev=nextRevision(expected,old.data().revision);setVersion(tx,s,ref,{...old.data(),...d,reviewedBy:s.uid,revision:rev,updatedAt:serverTimestamp()});return rev;});same(s);window.dispatchEvent(new Event('bswa-v37-support-changed'));return revision;}
 export async function listPublishedArticles(){const {db}=local();return readPaged(collection(db,'v37HelpArticles'),[where('status','==','published')]);}
@@ -22,3 +23,5 @@ async function listHistory(name,id,adminOnly){
 }
 export const listTicketHistory=id=>listHistory('v37SupportTickets',id,false);
 export const listArticleHistory=id=>listHistory('v37HelpArticles',id,true);
+
+export async function getTicketAttachment(id){const s=session();if(typeof id!=='string'||!id||id.includes('/'))throw Error('Select a request.');const r=await getDocFromServer(doc(s.db,'v37SupportTickets',id,'attachments','original'));same(s);if(!r.exists())return null;const {name,mime,base64}=r.data();return cleanAttachment({name,mime,base64});}

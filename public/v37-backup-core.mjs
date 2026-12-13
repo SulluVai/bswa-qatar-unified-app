@@ -4,7 +4,7 @@ export const V37_ADMIN_EXPORT_COLLECTIONS=['v37LibraryManagers','v37LibraryDraft
 export function v37ExtendedBackupEnabled(location,emulator,project){
  return emulator===true&&project==='demo-bswa-v33'&&['localhost','127.0.0.1','::1','[::1]'].includes(location?.hostname)&&new URLSearchParams(location?.search||'').get('emulator')==='1';
 }
-export const v37ExportOnly=path=>/^(v37HelpArticles|v37SupportTickets)\/[^/]+\/versions\/[^/]+$/.test(path)||/^(v37LibraryManagers|v37LibraryDrafts|v37LibraryPublished|v37SupportTickets|v37HelpArticles|v37ReceiptInboxEntries)\/[^/]+$/.test(path)||/^v37ReceiptConfirmations\/[^/]+\/versions\/[^/]+$/.test(path);
+export const v37ExportOnly=path=>/^v37SupportTickets\/[^/]+\/attachments\/[^/]+$/.test(path)||/^(v37HelpArticles|v37SupportTickets)\/[^/]+\/versions\/[^/]+$/.test(path)||/^(v37LibraryManagers|v37LibraryDrafts|v37LibraryPublished|v37SupportTickets|v37HelpArticles|v37ReceiptInboxEntries)\/[^/]+$/.test(path)||/^v37ReceiptConfirmations\/[^/]+\/versions\/[^/]+$/.test(path);
 export const privateLibraryBrowserKey=key=>/^bswa_v37_dev2_library_/i.test(key);
 const FORMAT='BSWA-V37-PERSONAL-LIBRARY-BACKUP';
 const validOwner=owner=>typeof owner==='string'&&owner.length>0&&owner.length<=128&&owner!=='guest';

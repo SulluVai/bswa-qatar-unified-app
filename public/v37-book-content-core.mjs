@@ -1,0 +1,5 @@
+// Preserve exact Unicode text; split only between code points. Plain text only.
+export const MAX_BOOK_BYTES=2400000,MAX_PAGES=32,MAX_PAGE_CHARS=30000;
+export function splitBookText(text){if(typeof text!=='string'||!text.trim()||new TextEncoder().encode(text).length>MAX_BOOK_BYTES||text.includes('\u0000'))throw Error('Empty, binary or oversized UTF-8 book.');const pages=[];let p='',n=0;for(const c of text){if(n+c.length>MAX_PAGE_CHARS){pages.push(p);p='';n=0;}p+=c;n+=c.length;}if(p)pages.push(p);if(pages.length>MAX_PAGES)throw Error('Book exceeds 32 text pages.');return pages;}
+export async function readBookFile(file){if(!file||!file.name.toLowerCase().endsWith('.txt')||file.size>MAX_BOOK_BYTES)throw Error('Choose a UTF-8 TXT file (up to 2.4 MB and 32 text pages).');return splitBookText(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer()));}
+export function checkEdition(value,revision){if(!value||value.revision!==revision||value.rightsConfirmed!==true||!Number.isSafeInteger(value.pageCount)||value.pageCount<1||value.pageCount>MAX_PAGES)throw Error('No current approved text edition.');return value.pageCount;}
