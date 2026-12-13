@@ -1,3 +1,7 @@
+# Latest development status: V37 Dev7
+
+Support requests and bilingual article administration added for emulator testing only. Actual security tests and remaining roadmap requirements are release gates. See START_HERE_V37_DEV7.md and QA_V37_DEV7.md.
+
 # Latest development status: V37 Dev6
 
 Dev6 adds isolated central draft management and revocable manager permissions. Not production-ready. See START_HERE_V37_DEV6.md and QA_V37_DEV6.md. Dev5 notes below retained as history.

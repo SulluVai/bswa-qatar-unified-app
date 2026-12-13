@@ -592,6 +592,46 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // V37 Dev7: isolated support tickets and public, plain-text help articles.
+    function v37SupportAccount() { return signed() && exists(accountPath()); }
+    function v37SupportTicket(d) {
+      return d.keys().hasOnly(['ownerUid','type','subject','body','status','reply','reviewedBy','revision','createdAt','updatedAt'])
+        && d.keys().size()==10 && d.ownerUid is string && d.type in ['support','problem','suggestion']
+        && d.subject is string && d.subject.size()>0 && d.subject.size()<=160
+        && d.body is string && d.body.size()>0 && d.body.size()<=4000
+        && d.status in ['open','in_review','resolved','closed']
+        && d.reply is string && d.reply.size()<=4000
+        && (!(d.status in ['resolved','closed']) || d.reply.size()>0)
+        && d.reviewedBy is string && d.revision is int && d.revision>=1
+        && d.createdAt is timestamp && d.updatedAt==request.time;
+    }
+    match /v37SupportTickets/{id} {
+      allow get, list: if admin() || (v37SupportAccount() && resource.data.ownerUid==request.auth.uid);
+      allow create: if v37SupportAccount() && v37LibraryUnlocked() && v37SupportTicket(request.resource.data)
+        && request.resource.data.ownerUid==request.auth.uid && request.resource.data.status=='open'
+        && request.resource.data.reply=='' && request.resource.data.reviewedBy==''
+        && request.resource.data.revision==1 && request.resource.data.createdAt==request.time;
+      allow update: if admin() && v37LibraryUnlocked() && v37SupportTicket(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reply','reviewedBy','revision','updatedAt'])
+        && request.resource.data.reviewedBy==request.auth.uid && request.resource.data.revision==resource.data.revision+1;
+      allow delete: if false;
+    }
+    function v37HelpArticle(d) {
+      return d.keys().hasOnly(['category','titleBn','titleEn','bodyBn','bodyEn','status','revision','updatedAt'])
+        && d.keys().size()==8 && d.category in ['getting-started','personal','unit','library','account','backup','troubleshooting']
+        && d.titleBn is string && d.titleBn.size()>0 && d.titleBn.size()<=180
+        && d.titleEn is string && d.titleEn.size()>0 && d.titleEn.size()<=180
+        && d.bodyBn is string && d.bodyBn.size()>0 && d.bodyBn.size()<=8000
+        && d.bodyEn is string && d.bodyEn.size()>0 && d.bodyEn.size()<=8000
+        && d.status in ['draft','published','archived'] && d.revision is int && d.revision>=1 && d.updatedAt==request.time;
+    }
+    match /v37HelpArticles/{id} {
+      allow get, list: if admin() || resource.data.status=='published';
+      allow create: if admin() && v37LibraryUnlocked() && v37HelpArticle(request.resource.data) && request.resource.data.revision==1;
+      allow update: if admin() && v37LibraryUnlocked() && v37HelpArticle(request.resource.data) && request.resource.data.revision==resource.data.revision+1;
+      allow delete: if false;
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }
