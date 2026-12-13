@@ -1,0 +1,9 @@
+import {collection,query,where,orderBy,documentId,limit,startAfter,getDocsFromServer} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import {collectPages} from './v37-page-core.mjs';
+import {loadSearchSources} from './v37-record-search-core.mjs';
+const session=()=>{const c=window.BSWACloud,h=window.BSWAHub,u=c?.getUser?.(),a=c?.getAccount?.();if(!['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)||!window.BSWA_USE_EMULATORS||new URLSearchParams(location.search).get('emulator')!=='1'||!navigator.onLine||!u||a?.uid!==u||c.getAuth?.()?.currentUser?.uid!==u||h?.current()?.uid!==u||!c.maintenanceReady?.()||c.maintenance?.().allLocked)return null;const f=window.BSWAFinance?.state?.();return {uid:u,role:a.role,scopes:h.allowedUnits().sort(),finance:f?.active===true,epoch:String(c.maintenance()?.financeEpoch||'')};};
+export const searchSessionKey=()=>{const s=session();return s?JSON.stringify(s):'';};
+export async function loadAuthorizedRecords(){const key=searchSessionKey();if(!key)throw Error('Sign in to the online local emulator first.');const db=window.BSWACloud.getDatabase();const check=()=>{if(searchSessionKey()!==key)throw Error('Search authorization changed.');};
+ const read=async(path,filters=[])=>{const c=collection(db,...path);const docs=await collectPages(async(cursor,n)=>(await getDocsFromServer(query(c,...filters,orderBy(documentId()),...(cursor?[startAfter(cursor)]:[]),limit(n)))).docs,{check,maxRecords:2000});return docs.map(d=>({...d.data(),id:d.id}));};
+ return loadSearchSources({session,check,readUnits:u=>read(['unitData',u,'items'],[where('key','in',['ROSTER','PROGRAMS','COMMITTEE'].map(k=>'BSWA_UNIT_V2::user-bswa-organization-v10::'+k))]),readFinance:u=>read(['financeV33Transactions'],[where('unitId','==',u)]),readBooks:()=>read(['v37LibraryPublished'],[where('status','==','published')]),readHelp:()=>read(['v37HelpArticles'],[where('status','==','published')])});
+}

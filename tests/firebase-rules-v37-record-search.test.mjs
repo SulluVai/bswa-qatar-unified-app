@@ -1,0 +1,9 @@
+import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
+import {doc,collection,query,where,orderBy,documentId,limit,getDocs,setDoc} from 'firebase/firestore';
+import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';
+if(!/^(127\.0\.0\.1|localhost):\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST||''))throw Error('Local demo emulator required.');
+const env=await initializeTestEnvironment({projectId:'demo-bswa-v33',firestore:{rules:readFileSync(new URL('../firestore.rules',import.meta.url),'utf8')}});
+const prefix='BSWA_UNIT_V2::user-bswa-organization-v10::';
+try{await env.clearFirestore();await env.withSecurityRulesDisabled(async c=>{const d=c.firestore();for(const [uid,units] of [['reader',['main']],['other',['doha']]])await setDoc(doc(d,'accounts',uid),{uid,role:'editor',access:{monthly:'none',unit:'view',units}});for(const u of ['main','doha']){for(const k of ['ROSTER','PROGRAMS','COMMITTEE','FINANCE'])await setDoc(doc(d,'unitData',u,'items',k),{key:prefix+k,payload:'[]'});await setDoc(doc(d,'financeV33Transactions',u),{unitId:u,type:'income',notifyUids:[],isUpstream:false});}});
+const db=env.authenticatedContext('reader').firestore(),guest=env.unauthenticatedContext().firestore();const q=(d,u)=>query(collection(d,'unitData',u,'items'),where('key','in',['ROSTER','PROGRAMS','COMMITTEE'].map(k=>prefix+k)),orderBy(documentId()),limit(100));const f=(d,u)=>query(collection(d,'financeV33Transactions'),where('unitId','==',u),orderBy(documentId()),limit(100));assert.equal((await assertSucceeds(getDocs(q(db,'main')))).size,3);await assertFails(getDocs(q(db,'doha')));await assertFails(getDocs(q(guest,'main')));assert.equal((await assertSucceeds(getDocs(f(db,'main')))).size,1);await assertFails(getDocs(f(db,'doha')));await assertFails(getDocs(f(guest,'main')));console.log('PASS pre-RC1 record search exact scoped queries and denied unauthorized/guest reads');
+}finally{await env.cleanup();}

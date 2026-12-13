@@ -49,3 +49,6 @@ Dev12 tests passed in user logs. Dev14 adds owner-private cloud book requests th
 
 ## Dev16 checkpoint
 Shared navigation design and compact Monthly Plan controls with private note added; inherited and new core/source checks passed. Browser/emulator acceptance and all previously outstanding feature requirements remain open. See QA_V37_DEV16.md.
+
+## Pre-RC1 functional checkpoint (partial)
+See START_HERE_V37_PRE_RC1_FUNCTIONAL.md. Dev16 and verified startup patch retained. Explicit emulator-only server record search adds allowlisted authorized unit/finance receipt metadata and published library/help metadata. No persistent index or personal/private-field indexing. Offline historical finance audit consumes historical roster and ledger backup evidence; no reconstruction from current roster, no mutation, no reset-epoch reconstruction. 20 core/source/isolated checks passed locally. New exact-query rules suite supplied, not yet run. Actual browser and data acceptance pending. Remaining scope in the preceding matrix is not waived. NOT RC1; production guard retained.
