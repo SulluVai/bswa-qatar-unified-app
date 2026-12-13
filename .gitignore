@@ -27,3 +27,6 @@ Thumbs.db
 *Personal_Library_Backup*
 # Historical finance audit reports contain private membership/financial data.
 *Historical_Contribution_Audit*.json
+
+# Generated exact-content limited release staging; never commit staged files.
+/v37-release-stage/

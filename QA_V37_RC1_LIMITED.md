@@ -1,0 +1,6 @@
+# Limited RC1 release preparation evidence
+- V37 Library/Help source archive + Final Integration Patch reopened and extracted.
+- New `v37ExtendedBackupEnabled` gates five additional collection reads and current receipt reads to explicit demo emulator only. V36 operational backup scope is retained on production. Tests use synthetic records, including a mock permission denial for all V37 cloud reads.
+- `node tests/run-v37-pre-rc1-library-help-core-tests.cjs` returned 0: all 23 inherited grouped checks with private source present. `node tests/v37-rc1-limited.test.mjs` returned 0: backup gating and actual backup function mock integration. `node --check` passed for modified modules.
+- `node tools/v37-rc1-stage.cjs --stage` and `--check` returned 0. Exact allowlist: 61 public assets. Private file remains outside stage. Negative predeploy checks without approval and with wrong project returned 1. Correct project/approval simulation returned 0. Extra synthetic private file and modified site-content rejected; restored stage verified again. No deploy attempted.
+- Release config is Hosting-only and default predeploy guard stays intact. No Firestore rules, Firebase production account or real records changed. Full original scope remains deferred pending approval. No independent real-device or live-authenticated acceptance claimed.
