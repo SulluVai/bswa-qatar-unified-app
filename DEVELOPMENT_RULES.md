@@ -1,3 +1,6 @@
 # Development rules
 
 Preserve stable IDs, old records, report keys and existing rights. No unapproved production writes, restoration, migrations, finance activation/reset or data deletion. No real data or credentials in GitHub or Hosting. Use source modules and regenerate embedded base64 in public/index.html after edits. Keep exact source/embedded parity and service-worker cache versions. Preserve V23 Classic A4 report content, both versions, all criteria and previous print/share decisions. Prefer shared UI and state, actual sync status, permission-based controls and server-side rules. Test local demo before deployment; distinguish mocks, emulator and production. Do not remove features without explicit approval. Maintain changelog, QA, roadmap, status and handover for each release.
+
+## V37 mandatory acceptance standards (user approved)
+Follow agreed design; preserve V36 and original useful V1.6 functions; original authorized covers and BSWA branding; never translate original book content; correct context-specific settings and bilingual UI; verify Light/Sepia/Dark and desktop/mobile; preserve security and data; no simplified substitutes without approval; verify each requirement before completion. Local-only tests never constitute cloud security acceptance.

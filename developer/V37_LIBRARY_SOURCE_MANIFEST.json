@@ -1,0 +1,44 @@
+[
+  {
+    "id": "charitra",
+    "title": "চরিত্র গঠনের মৌলিক উপাদান",
+    "author": "নঈম সিদ্দিকী",
+    "textSha256": "3456034b0b5ea8938349e413ecdfeed149a0f01e0d59c5cde6734f5e9e54bb70",
+    "coverSha256": "438c4ac2542884e7ea948a1a85c96e536131f6d5affe222248093cd132e99d7d"
+  },
+  {
+    "id": "mora",
+    "title": "মোরা বড় হতে চাই",
+    "author": "আহসান হাবীব ইমরোজ",
+    "textSha256": "35d3d23ca7a9f6fdc777b3e267c89b742cad9958b7d2534a0fdf375e85032855",
+    "coverSha256": "20c24bb180490865d0ac64913eef3e0a442cd8508babc5c56b435d2927afe798"
+  },
+  {
+    "id": "muktir",
+    "title": "মুক্তির পয়গাম",
+    "author": "ইবনে মাসুম",
+    "textSha256": "552ee8b5f6beac63c74a08b6ba65bad6ef22b45d49365ccd74c3b2b09c2ceeae",
+    "coverSha256": "2914a05b913edfd1c0334c4810f8ba101198a47e70145a9ec0a9c336a267e2d7"
+  },
+  {
+    "id": "iman",
+    "title": "ঈমানের হাকীকত",
+    "author": "সাইয়েদ আবুল আ’লা মওদূদী",
+    "textSha256": "433a9a8853691755e6e77cc70c91fbe45acaa183e86d59465b93c284ecbb48ec",
+    "coverSha256": "d8a0dbb1404adb59d1f9e530f7893082cfa8b3c63b5a2ce8e6c1581d58aace48"
+  },
+  {
+    "id": "rahe-amol-1",
+    "title": "রাহে আমল – ১ম খণ্ড",
+    "author": "আল্লামা জলিল আহসান নদভি",
+    "textSha256": "d9efb62b41e38f19628581cfc51d1a68c98de8088b7289164da51a8c0f1df0dd",
+    "coverSha256": "38636215b310b0a63a56e37f1780fa07670fb3cc5f9726268ef7c1608acfffa9"
+  },
+  {
+    "id": "nobider-songrami-jibon",
+    "title": "নবীদের সংগ্রামী জীবন",
+    "author": "আবদুস শহীদ নাসিম",
+    "textSha256": "f7e0d82c6e97ae535bfb0df0e53c070d6a6312b4d499130b6db7b4515fe2ac23",
+    "coverSha256": "4ff156f5e88a108be3604c83bc2765229404c07fdea8f4e7ce7c4b6a9886e0c8"
+  }
+]

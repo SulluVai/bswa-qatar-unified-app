@@ -1,3 +1,14 @@
+# V37 Dev3 — development only
+
+- Library source template separated from private local book data; separate local emulator configuration and production hosting exclusion.
+- Approximate Banglish romanization, transposition matching, ranking and top-bar navigation search.
+- Programme week/year/custom periods, orientation and black-and-white option; monthly outstanding contributions filter.
+- No Firestore rules or live data changes. All production guards remain.
+
+# V37 Dev2
+
+See CHANGELOG_V37_DEV2.md: native library, source covers/reader, independent themes, unified navigation and local management corrections; not production ready.
+
 # V36 RC1 change register
 
 | Reference | Changes in this candidate | Remaining verification or limitation |

@@ -1,0 +1,9 @@
+# V37 Development 2 — corrections to the initial development build
+
+- Replaced the reduced Dev1 library UI with an integrated adaptation of the supplied V1.6 catalogue and reader. Retained original source text and cover bytes, verified hashes, original titles and author metadata, existing search-in-book, TOC, bookmarks, reading progress, favourites, reader resume, and external Tafheem link. Audio links retained as future metadata only; missing original PDF references retained but disabled.
+- Local-only library route uses the existing BSWA top bar/logo and contextual unified drawer; mobile two-column catalogue and four navigation items. Removed the duplicate library placeholder in local testing, retained preview status and styled service card consistently.
+- Reading Preferences in Quick Settings; independent Light/Sepia/Dark themes, local persistence, font/line sliders, reading width in Advanced Settings; no global Appearance duplication while in library. Fixed language bridge so UI changes without transforming book text, title, author or images.
+- Local admin-only management reached through Advanced Settings > E-Library, not main navigation. Local book add/edit/cover/text import, future audio URL, draft/publish/archive and local syllabus add/edit/reorder/duplicate/revision and completion. These are browser-only simulations, not central cloud permissions or publishing. Requests require a signed-in local account and are stored only in that account's browser scope.
+- Dark/Sepia contrast, native page stacking, hidden legacy iframe, mobile navigation and duplicate mobile account icon correction.
+- Existing Dev1 Personal/Unit sources, finance core, cloud runtime and Firestore rules byte-identical. No Firebase data changes. New cache namespace, Git-ignore local source content and explicit Firebase deploy blocker.
+- No production release; remaining roadmap and publication permissions unresolved. See V37_SCOPE_STATUS.md and QA_V37_DEV2.md.

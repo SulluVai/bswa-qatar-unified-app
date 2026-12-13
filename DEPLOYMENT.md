@@ -1,3 +1,5 @@
+> Current build: **V37 Dev3, local test only.** See START_HERE_V37_DEV3.md, V37_SCOPE_STATUS.md, QA_V37_DEV3.md. Do not use historic production deployment steps for V37 Dev3.
+
 # Deployment gate
 
 Follow START_HERE_V36.md first. The archive is a release candidate and not production-approved. Only after successful local security and functional testing, review and merge the development branch, pull main, take a fresh private operational backup, and confirm project ID. Start a fresh PowerShell without emulator environment variables. Then:

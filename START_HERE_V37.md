@@ -1,3 +1,5 @@
+> Historical Dev1 instructions. For current Dev2 use START_HERE_V37_DEV2.md. Do not deploy either build.
+
 # BSWA Qatar Unified App — V37 Development 1
 
 **Partial development build — NOT a release candidate or production-ready release.** V36 v36.0.0 remains production. This package is based on the supplied V36 RC1 ZIP which the user reported accepted/deployed; the current private repository was not fetched. Reconcile any differences against main before copying files. No live deployment, cloud changes, data migration or restoration was carried out.

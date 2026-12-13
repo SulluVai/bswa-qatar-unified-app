@@ -1,0 +1,2 @@
+# V37 Dev2 handover
+Read START_HERE_V37_DEV2.md, DEVELOPMENT_RULES.md, V37_SCOPE_STATUS.md, QA_V37_DEV2.md. Original V1.6 book content in Git-ignored local file; do not publish until authorized. `public/v37-library-preview.js` is the local-only hub bridge; `public/v37-local-library.html` is the adapted V1.6 source; `public/v37-library.css` is native shell/theme CSS. All 11 roadmap areas retained, secure library cloud architecture and remaining programme/finance/help/navigation scope pending. Do not deploy; guard intentional.
