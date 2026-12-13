@@ -603,6 +603,69 @@ html.v37-native-personal .content{padding:18px clamp(12px,2.5vw,28px) 60px}
 @media(max-width:700px){html.v37-native-personal .hero{padding:10px 12px}html.v37-native-personal .hero h1{font-size:17px}html.v37-native-personal .hero-heading{margin-bottom:7px}html.v37-native-personal .toolbar-group{padding:4px;gap:4px;min-width:0}html.v37-native-personal .toolbar .period-arrow{width:30px;min-height:40px}html.v37-native-personal .toolbar select,html.v37-native-personal .toolbar input{min-height:40px;max-width:100%;font-size:14px}html.v37-native-personal .toolbar #todayBtn{min-height:40px}html.v37-native-personal .content{padding:12px 12px 105px}html.v37-native-personal .mobile-nav{background:var(--white);border-top:1px solid var(--border);box-shadow:none;gap:0;overflow:auto;overscroll-behavior:contain;padding:5px 3px calc(5px + env(safe-area-inset-bottom,0px))}html.v37-native-personal .mobile-nav button{color:var(--muted);min-width:76px;flex:1 0 76px;min-height:58px;border-radius:8px;padding:5px 2px;line-height:1.25}html.v37-native-personal .mobile-nav button.active{color:var(--ink);background:var(--soft);font-weight:750}html.v37-native-personal .mobile-nav button span{white-space:normal;overflow-wrap:anywhere}}
 }
 </style>
+<style id="v37-dev15-compact-personal">
+@media screen {
+#view-daily .section-title,#view-planning .section-title{margin-bottom:10px;gap:8px}
+#view-daily>.panel{padding:12px!important}
+#daily-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;align-items:start}
+#daily-fields .v37-daily-column{display:grid;gap:10px;min-width:0;padding:0;border:0;background:none}
+#daily-fields .v37-daily-group{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--white);min-width:0}
+#daily-fields .field{flex-direction:row!important;min-height:46px!important;padding:5px 0!important;gap:8px!important}
+#daily-fields .field>label{flex:1 1 0;line-height:1.4}#daily-fields .field .unit{display:inline;font-size:11px}
+#daily-fields .v35-stepper,#daily-fields .duration-trigger{flex:0 0 142px;width:142px;max-width:50%;min-width:0}
+#daily-fields .v35-stepper input,#plan-fields .v35-stepper input{flex:1 1 0;width:0!important;min-width:0;min-height:36px!important;height:36px!important;padding:4px 1px!important;text-align:center}
+#daily-fields .v35-step,#plan-fields .v35-step{width:36px;min-width:36px;min-height:36px;height:36px}
+#daily-fields .duration-trigger{white-space:normal;line-height:1.25;min-height:36px;padding:5px}
+#v35Week{margin:5px 0 10px!important;gap:3px!important}#v35Week .v35-week-day{min-height:42px!important;padding:3px 0!important;line-height:1.25}#v36WeekHeader{margin:0 0 4px!important;padding:0!important}#v36WeekHeader .v37-date-pick{width:36px;height:36px}
+#view-daily textarea#v24DailyNote{min-height:52px}
+#plan-fields{display:grid;gap:10px}#plan-fields>.panel{padding:12px!important;margin:0!important}
+#plan-fields .planning-grid{grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+#view-planning #plan-fields .planning-field:not(.prayer-commitment-card):not(.nafl-commitment-card){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(125px,175px) minmax(100px,1fr);align-items:center;gap:4px 12px!important;padding:7px 0!important;margin:0!important;border:0!important;border-bottom:1px solid var(--border)!important;background:none!important;border-radius:0!important;min-height:48px}
+#plan-fields .v37-plan-label{min-width:0}#plan-fields .v37-plan-label label{margin:0;line-height:1.35;overflow-wrap:anywhere}#plan-fields .v37-plan-label .field-info{margin:0;line-height:1.3}#plan-fields .v35-stepper{width:100%;gap:4px}#plan-fields .duration-trigger{width:100%;white-space:normal;margin:0}
+#plan-fields .plan-progress-mini{margin:0;text-align:end;overflow-wrap:anywhere}#plan-fields .v37-plan-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,175px) minmax(100px,1fr);gap:12px;font-size:11px;color:var(--muted);padding:4px 0;border-bottom:1px solid var(--border)}#plan-fields .v37-plan-head span:last-child{text-align:end}
+#view-planning #plan-fields :is(.prayer-commitment-card,.nafl-commitment-card){padding:10px!important;margin:8px 0 0!important;gap:6px!important;min-height:0;grid-template-columns:minmax(0,1fr)!important}
+#plan-fields .prayer-promise{margin:0!important}#plan-fields .prayer-target{margin:0!important}#plan-fields .prayer-promise-note{margin:0!important}
+#view-planning>.feature-note{padding:8px 10px;margin-bottom:10px!important;font-size:12px}#view-planning>.feature-note summary{cursor:pointer;font-weight:700}#view-planning>.feature-note p{margin:6px 0 0}
+html.v37-native-personal .hero{padding-block:8px!important}html.v37-native-personal .hero-heading{margin-bottom:5px!important}html.v37-native-personal .toolbar-group{padding:3px 5px!important}
+@media(max-width:1050px){#daily-fields{grid-template-columns:1fr!important}}
+@media(max-width:700px){#view-daily>.panel{padding:8px!important}#daily-fields .v37-daily-group{padding:8px}#daily-fields .field{min-height:52px!important}#daily-fields .v35-step,#plan-fields .v35-step{width:40px;height:44px;min-width:40px;min-height:44px}#daily-fields .v35-stepper,#daily-fields .duration-trigger{flex-basis:146px;width:146px;max-width:52%}#daily-fields .v35-stepper input,#plan-fields .v35-stepper input{height:44px!important;min-height:44px!important}#daily-fields .duration-trigger{min-height:44px}#v35Week .v35-week-day{min-height:44px!important}#v36WeekHeader .v37-date-pick{width:44px;height:44px}#view-planning #plan-fields .planning-field:not(.prayer-commitment-card):not(.nafl-commitment-card){grid-template-columns:minmax(0,1fr) minmax(130px,47%);gap:3px 8px!important}#plan-fields .planning-field:not(.prayer-commitment-card):not(.nafl-commitment-card) .plan-progress-mini{grid-column:1/-1;text-align:end;font-size:11px}#plan-fields .v37-plan-head{display:none}#plan-fields>.panel{padding:10px!important}}
+}
+</style>
+<style id="bswa16-shared-design">
+@media screen{
+:root{--bswa16-side:linear-gradient(164deg,#0b3850,#10556c 65%,#13767b);--bswa16-side-width:230px;--bswa16-side-ink:#edf9fa;--bswa16-accent:#b7dc79;--bswa16-gap:12px}
+html[data-theme=dark],html[data-library-theme=night]{--bswa16-side:linear-gradient(164deg,#102938,#124455 70%,#12565b)}
+html.bswa16-module .shell{grid-template-columns:var(--bswa16-side-width) minmax(0,1fr)}
+html.bswa16-module .sidebar,html.bswa16-module #sidebar{background:var(--bswa16-side)!important;color:var(--bswa16-side-ink)!important;padding:14px 12px!important;gap:14px!important;overflow:auto;box-shadow:none;border-right:0!important}
+html.bswa16-module .sidebar .brand,html.bswa16-module .bswa16-brand{display:flex!important;align-items:center;gap:10px;padding:0 3px 12px;border-bottom:1px solid #ffffff35;margin:0;color:#fff}
+html.bswa16-module .sidebar .brand .brand-emblem{width:36px;height:42px;flex:none}html.bswa16-module .sidebar .brand strong,html.bswa16-module .bswa16-brand strong{font-size:14px;color:#fff;line-height:1.4}html.bswa16-module .sidebar .brand small,html.bswa16-module .bswa16-brand small{font-size:11px;color:#c1dde3;display:block}html.bswa16-module .sidebar-label,html.bswa16-module #sidebar .section-tiny{color:#c1dde3!important;font-size:11px;letter-spacing:0}
+html.bswa16-module .sidebar .nav,html.bswa16-module #sidebar .side-nav{gap:4px}
+html.bswa16-module .sidebar .nav button,html.bswa16-module #sidebar .side-link{min-height:44px;padding:8px 10px!important;color:#edf9fa!important;background:transparent!important;border:1px solid transparent!important;border-radius:9px!important;text-align:left;justify-content:flex-start;box-shadow:none;font-size:13px;gap:9px}
+html.bswa16-module .sidebar .nav button.active,html.bswa16-module #sidebar .side-link.active{background:#ffffff20!important;border-color:#ffffff20!important;color:#fff!important;box-shadow:inset 3px 0 var(--bswa16-accent)!important;font-weight:750}
+html.bswa16-module .sidebar .nav button:not(.active):hover,html.bswa16-module #sidebar .side-link:not(.active):hover{background:#ffffff14!important}
+html.bswa16-module .sidebar .side-notice{background:#ffffff12!important;color:#cce5e9!important;border:1px solid #ffffff28!important;border-radius:10px;padding:10px;font-size:11px}html.bswa16-module .sidebar .side-notice strong,html.bswa16-module .sidebar .side-notice b{color:#fff!important}
+html.bswa16-module .hero{background:var(--white,var(--paper))!important;color:var(--ink)!important;border-bottom:1px solid var(--border);padding:9px 16px!important;box-shadow:none;overflow:visible}
+html.bswa16-module .hero:before,html.bswa16-module .hero:after,html.bswa16-module .hero .topline,html.bswa16-module .hero-emblem,html.bswa16-module .hero-heading p{display:none!important}
+html.bswa16-module .hero-heading{margin:0 0 6px!important;gap:8px;justify-content:flex-start}html.bswa16-module .hero h1{color:var(--ink)!important;font-size:19px!important;line-height:1.4;margin:0!important}
+html.bswa16-module .hero .headbar,html.bswa16-module .hero .toolbar{gap:7px;flex-wrap:wrap;margin:0;align-items:center}
+html.bswa16-module .hero .head-field{padding:3px 5px!important;gap:6px;background:var(--soft)!important;border:1px solid var(--border)!important;border-radius:9px;color:var(--ink)!important}html.bswa16-module .hero .head-field label{color:var(--ink)!important}html.bswa16-module .hero .head-field input,html.bswa16-module .hero .head-field select{background:var(--white,var(--paper))!important;color:var(--ink)!important;border:1px solid var(--border)!important;border-radius:7px;min-height:36px;max-width:100%}html.bswa16-module .hero .header-button{background:var(--soft)!important;color:var(--ink)!important;border:1px solid var(--border)!important;border-radius:9px;min-height:36px}
+html.bswa16-module .bswa16-toggle,html.bswa16-module #v37LibraryNavToggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:5px 10px;border-radius:8px;border:1px solid var(--border,var(--edge));background:var(--soft);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+html.bswa16-module .bswa16-toggle:focus-visible,html.bswa16-module .sidebar button:focus-visible{outline:2px solid #79c6cd;outline-offset:2px}
+html.bswa16-module .bswa16-cover{display:none;position:fixed;inset:0;background:#081e2f92;z-index:89}
+html.bswa16-module.bswa16-collapsed .shell{grid-template-columns:minmax(0,1fr)}html.bswa16-module.bswa16-collapsed .shell>.sidebar{display:none!important}
+html.bswa16-module .content{padding:14px clamp(12px,2.5vw,28px) 80px}
+html.bswa16-module #sidebar{flex:0 0 var(--bswa16-side-width);width:var(--bswa16-side-width)}html.bswa16-module #v37LibraryModuleBar{padding:9px 16px;min-height:48px;gap:10px}html.bswa16-module #v37LibraryModuleBar .bswa16-module-title{font-size:19px;font-weight:750;color:var(--ink);line-height:1.4}
+@media(max-width:820px){html.bswa16-module .shell{display:block!important}html.bswa16-module .shell>.sidebar{display:none!important;position:fixed;inset:0 auto 0 0;width:min(260px,82vw);height:100dvh;z-index:90}html.bswa16-module.bswa16-drawer .shell>.sidebar{display:flex!important}html.bswa16-module.bswa16-drawer .bswa16-cover{display:block}html.bswa16-module .hero{padding:8px 12px!important}html.bswa16-module .hero h1,html.bswa16-module #v37LibraryModuleBar .bswa16-module-title{font-size:17px!important}html.bswa16-module .bswa16-toggle,html.bswa16-module #v37LibraryNavToggle{min-height:44px}html.bswa16-module .content{padding:12px 12px 105px}html.bswa16-module #sidebar{width:min(260px,82vw)}html.bswa16-module #v37LibraryModuleBar{padding:7px 12px} }
+}
+</style>
+<style id="bswa16-plan-layout">@media screen{
+#plan-fields{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px!important}#plan-fields .bswa16-plan-column{min-width:0;display:grid;gap:10px}#plan-fields .bswa16-plan-column>.panel{padding:10px 12px!important;margin:0!important;min-width:0;border-radius:10px}#plan-fields .planning-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+#view-planning #plan-fields .planning-field:not(.prayer-commitment-card):not(.nafl-commitment-card){display:grid!important;grid-template-columns:minmax(0,1fr) 142px!important;align-items:center;gap:8px!important;min-height:46px;padding:5px 0!important}#plan-fields .v37-plan-label .field-info{font-size:11px;display:block}#plan-fields .v37-plan-label .plan-progress-mini{display:inline!important;text-align:start!important;font-size:11px;margin:0!important}#plan-fields .v35-stepper,#plan-fields .duration-trigger{width:142px!important;max-width:100%;min-width:0;gap:4px}#plan-fields .duration-trigger{min-height:36px;padding:5px;white-space:normal;line-height:1.25}#plan-fields .v35-stepper input{width:0!important;flex:1 1 0;min-width:0}
+#view-planning .bswa16-plan-note{margin:10px 0;padding:12px;border-radius:10px}#v37PlanNote{width:100%;min-height:78px;resize:vertical;border:1px solid var(--border);border-radius:9px;background:var(--white);color:var(--ink);padding:9px;font:inherit;box-sizing:border-box}
+@media(max-width:1050px){#plan-fields{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:700px){#view-planning #plan-fields .planning-field:not(.prayer-commitment-card):not(.nafl-commitment-card){grid-template-columns:minmax(0,1fr) minmax(0,146px)!important;min-height:52px!important}#plan-fields .v35-stepper,#plan-fields .duration-trigger{width:146px!important;min-height:44px}#plan-fields .bswa16-plan-column>.panel{padding:8px!important}}
+@media(max-width:350px){#view-planning #plan-fields .planning-field:not(.prayer-commitment-card):not(.nafl-commitment-card){grid-template-columns:minmax(0,1fr) minmax(0,132px)!important}}
+}</style>
 </head>
 <body>
 <script>try{if(window.parent!==window&&window.parent.BSWAHub)document.documentElement.classList.add("v37-native-personal")}catch(e){}</script>
@@ -880,8 +943,9 @@ html.v37-native-personal .content{padding:18px clamp(12px,2.5vw,28px) 60px}
       </section>
       <section class="section" id="view-planning">
         <div class="section-title"><div><h2>মাসিক পরিকল্পনা</h2><p id="planning-period">নির্বাচিত মাসের কার্যক্রম অনুযায়ী লক্ষ্যমাত্রা নির্ধারণ করুন।</p></div><span class="badge">অটো সেভ</span></div>
-        <div class="feature-note" style="margin-bottom:17px">✎ <strong>পরিকল্পনা লিখুন:</strong> মাসজুড়ে প্রতিটি কার্যক্রম কতবার, কত দিন বা কত ঘণ্টা করতে চান তা লিখুন। ফাঁকা ঘর মানে লক্ষ্যমাত্রা নির্ধারিত নেই। চেকবক্সের সূচকে মাসে মোট কত <strong>দিন</strong> কাজটি করবেন লিখুন। ঘর ছাড়লেই স্বয়ংক্রিয়ভাবে সেভ হবে।</div>
+        <details class="feature-note" style="margin-bottom:17px"><summary>✎ <strong>পরিকল্পনা লিখুন:</strong></summary><p>মাসজুড়ে প্রতিটি কার্যক্রম কতবার, কত দিন বা কত ঘণ্টা করতে চান তা লিখুন। ফাঁকা ঘর মানে লক্ষ্যমাত্রা নির্ধারিত নেই। চেকবক্সের সূচকে মাসে মোট কত <strong>দিন</strong> কাজটি করবেন লিখুন। ঘর ছাড়লেই স্বয়ংক্রিয়ভাবে সেভ হবে।</p></details>
         <div id="plan-fields"></div>
+        <div class="panel bswa16-plan-note"><div class="form-group-title"><i></i><label for="v37PlanNote">মন্তব্য ও সম্ভাবনা</label></div><textarea id="v37PlanNote" rows="3" maxlength="1500" placeholder="মন্তব্য ও সম্ভাবনা লিখুন..." aria-describedby="v37PlanNoteStatus"></textarea><div class="field-info" id="v37PlanNoteStatus" role="status" aria-live="polite"></div></div>
         <div class="panel"><div class="planning-foot"><span id="plan-save-status" role="status" aria-live="polite">পরিকল্পনা পরিবর্তন অটো-সেভ হবে</span><button class="btn" id="viewPlanDashboard">ড্যাশবোর্ডে তুলনা দেখুন →</button></div></div>
       </section>
       <section class="section" id="view-monthly">
@@ -1549,6 +1613,7 @@ Object.assign(uiDictionary,{"নির্বাচিত মাসের কা�
 Object.assign(uiDictionary,{"শুধু Admin অ্যাকাউন্ট • এই ব্রাউজারের সব ব্যবহারকারীর জন্য পেজ, ক্যাটাগরি এবং নিবন্ধন ফর্ম পরিবর্তন করুন।":"Admin account only · Edit pages, categories, and registration forms for all users of this browser.","পেজের বিবরণ ও হেডার সম্পাদনা":"Edit Page Descriptions and Header","হেডার সংরক্ষণ":"Save Header","সূচক যোগ":"Add Indicator","শুধুমাত্র শিক্ষার্থী":"Student Only"});
 // V23 guidance punctuation: strong-marked Share/Print words belong inside sentences.
 Object.assign(uiDictionary,{"মন্তব্য শুধু এই মাসের জন্য সংরক্ষিত হবে এবং JSON ব্যাকআপে অন্তর্ভুক্ত থাকবে। রিপোর্ট সরাসরি শেয়ার করতে":"Comments are saved for the selected month and included in the JSON backup. To share the report, select ","চাপুন। PDF ফাইল প্রয়োজন হলে":". To create a PDF, select ","থেকে PDF সংরক্ষণ করুন।":" and choose Save as PDF.","ব্যবহার করুন। প্রথমে PDF প্রস্তুত হবে; তারপর Share PDF অথবা Download PDF চাপুন। সমর্থিত ডিভাইসে Share মেনু খুলবে। আলাদা PDF প্রয়োজন হলে":" to share your report. Supported devices open the Share menu; otherwise, use WhatsApp, email, or Copy. To save a PDF, select ","চাপুন। JSON ইমপোর্ট করলে পূর্বের সব রিপোর্ট, পরিকল্পনা ও মন্তব্য প্রতিস্থাপিত হবে।":". Importing JSON replaces existing reports, plans, and comments."});
+Object.assign(uiDictionary,{"মন্তব্য ও সম্ভাবনা":"Comments & Prospects","মন্তব্য ও সম্ভাবনা লিখুন...":"Write comments and prospects...","অর্জিত":"Achieved","ঘণ্টা/দিন":"Hours per day"});
 const longTerms=Object.entries(uiDictionary).filter(([a])=>a.length>2 && a!=='✓').sort((a,b)=>b[0].length-a[0].length);
 function translatedUiText(text){
   const raw=String(text),trimmed=raw.trim(); if(!trimmed)return raw;
@@ -2000,7 +2065,7 @@ function applyLinkedReportIdentity(){const linked=!!linkedReportProfile();const 
  const school=document.getElementById('studentSchool');if(school){school.value=reportInstitution();school.readOnly=linked}
  const branch=document.getElementById('studentBranch');if(branch){branch.value=reportBranch();branch.readOnly=linked}
 }
-function v15ShareSnapshot(){return {year,month:month+1,version:reportVersion,memberName:reportMemberName(),institution:reportInstitution(),branch:reportBranch(),fields:fields.map(f=>({key:f.key,title:f.title,unit:f.unit,type:f.type})),rows:structuredClone(report()),plan:structuredClone(plan()),comments:structuredClone(comments())}}
+function v15ShareSnapshot(){return {year,month:month+1,version:reportVersion,memberName:reportMemberName(),institution:reportInstitution(),branch:reportBranch(),fields:fields.map(f=>({key:f.key,title:f.title,unit:f.unit,type:f.type})),rows:structuredClone(report()),plan:Object.fromEntries(Object.entries(plan()).filter(([k])=>k!=="__v37PlanNote")),comments:structuredClone(comments())}}
 async function v15ShareLink(){const info=document.getElementById('v15ShareStatus');try{
  const create=parent.BSWACloud?.createReportShare;if(!create)throw Error('Firebase is loading. Retry after signing in.');
  info.textContent='Creating secure 24-hour link…';const url=await create(v15ShareSnapshot());
@@ -2074,25 +2139,8 @@ function writePlan(fieldKey,raw){const f=fields.find(x=>x.key===fieldKey);if(!f|
   const k=key(),entry={...(state.plans[k]||{})};if(v===null||v===0)delete entry[fieldKey];else entry[fieldKey]=v;
   if(Object.keys(entry).length)state.plans[k]=entry;else delete state.plans[k];save();return true;
 }
-// Only the Student monthly planning page merges Study and Prayer into one panel.
-// The underlying Admin categories and all daily/monthly data remain independent.
-function monthlyPlanningGroups(){
-  if(reportVersion!=='student')return groups;
-  const targetIds=['stu-study','stu-prayer'];
-  const joined=targetIds.flatMap(id=>groups.find(g=>g.id===id)?.fields||[]);
-  if(!joined.length)return groups;
-  const displayed=[];
-  let added=false;
-  for(const group of groups){
-    if(targetIds.includes(group.id)){
-      if(!added){
-        displayed.push({id:'student-planning-study-prayer',title:'ব্যক্তিগত অধ্যয়ন ও ইবাদত',fields:joined});
-        added=true;
-      }
-    }else displayed.push(group);
-  }
-  return displayed;
-}
+// Use the existing Daily Entry groups in Monthly Plan; activity IDs and data are unchanged.
+function monthlyPlanningGroups(){return groups;}
 
 function v35T(b,e){return document.documentElement.lang==='en'?e:b}
 function v35Dialog(id,title){let d=document.getElementById(id);if(d)d.remove();d=document.createElement('dialog');d.id=id;d.className='v35-dialog';d.innerHTML=`<div class="v35-dialog-head"><h3>${esc(title)}</h3><button class="btn secondary small" type="button" data-v35-close>✕</button></div><div class="v35-dialog-body"></div>`;d.querySelector('[data-v35-close]').onclick=()=>d.close();document.body.append(d);d.showModal();return d;}
@@ -2133,11 +2181,15 @@ function renderPlanning(){
           </label>
         </div>`;
       }
-      return `<div class="planning-field"><label for="plan_${f.key}">${esc(f.title)}</label><span class="field-info">লক্ষ্যমাত্রা (${esc(unit)})</span>${isDurationField(f)?durationButton(f,target,'plan'):`<input id="plan_${f.key}" type="number" data-plan-field="${f.key}" min="0" max="${f.type==='check'?days():99999}" step="${f.type==='check'?1:f.step||1}" placeholder="লক্ষ্যমাত্রা লিখুন" value="${target===null?'':fmt(target)}">`}<div class="plan-progress-mini">এ পর্যন্ত অর্জিত: <strong>${formattedFieldValue(f,actual)} ${esc(unit)}</strong></div></div>`;
+      return `<div class="planning-field"><div class="v37-plan-label"><label for="plan_${f.key}">${esc(f.title)}</label><span class="field-info">${esc(unit)} · <span class="plan-progress-mini">${v35T('অর্জিত','Achieved')}: <strong>${formattedFieldValue(f,actual)} ${esc(unit)}</strong></span></span></div>${isDurationField(f)?durationButton(f,target,'plan'):`<input id="plan_${f.key}" type="number" data-plan-field="${f.key}" min="0" max="${f.type==='check'?days():99999}" step="${f.type==='check'?1:f.step||1}" value="${target===null?'':fmt(target)}">`}</div>`;
     }).join('')}</div></div>`;
   }).join('');
-  $('plan-save-status').textContent='পরিকল্পনা পরিবর্তন অটো-সেভ হবে';v35EnhancePlan();
+  v37PlanColumns();v37RenderPlanNote();$('plan-save-status').textContent='পরিকল্পনা পরিবর্তন অটো-সেভ হবে';v35EnhancePlan();
 }
+function v37PlanColumns(){const root=$('plan-fields'),items=[...root.children];if(!items.length)return;const counts=items.map(g=>g.querySelectorAll('.planning-field').length),total=counts.reduce((a,b)=>a+b,0);let split=items.length,score=Infinity,sum=0;for(let i=1;i<items.length;i++){sum+=counts[i-1];const diff=Math.abs(total-2*sum);if(diff<score){score=diff;split=i}}root.replaceChildren(...[items.slice(0,split),items.slice(split)].filter(a=>a.length).map(a=>{const col=document.createElement('div');col.className='bswa16-plan-column';col.append(...a);return col}))}
+function v37CanEditPlanNote(){try{return !parent.BSWAHub||parent.BSWAHub.canEdit('monthly')}catch{return false}}
+function v37RenderPlanNote(){const el=$('v37PlanNote');el.value=typeof plan().__v37PlanNote==='string'?plan().__v37PlanNote.slice(0,1500):'';el.readOnly=!v37CanEditPlanNote();$('v37PlanNoteStatus').textContent='';}
+function v37SavePlanNote(){if(!v37CanEditPlanNote())return;const el=$('v37PlanNote'),k=key(),before=state.plans[k],text=el.value.slice(0,1500);if(text===(before?.__v37PlanNote||''))return;const entry={...before};if(text.trim())entry.__v37PlanNote=text;else delete entry.__v37PlanNote;if(Object.keys(entry).length)state.plans[k]=entry;else delete state.plans[k];if(save()){$('v37PlanNoteStatus').textContent=v35T('✓ স্থানীয়ভাবে সংরক্ষিত','✓ Saved locally');}else{if(before)state.plans[k]=before;else delete state.plans[k];$('v37PlanNoteStatus').textContent=v35T('সংরক্ষণ ব্যর্থ','Save failed');}}
 function renderPlanComparison(){
   const targets=fields.map(f=>({f,target:planValue(f),actual:total(f)})).filter(x=>x.target!==null);
   const met=targets.filter(x=>x.actual>=x.target).length;
@@ -2264,7 +2316,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{if(e.target?.id==='v24DailyNote'){clearTimeout(v24DailyNoteTimer);v24SaveDailyNote()}});
 function renderDaily(){const current=new Date(year,month,day),weekdaysName=weekdays[current.getDay()];$('dayLabel').textContent=`${day} ${months[month]} ${year} · ${weekdaysName}  ▾`;
-  $('dailyDatePicker').value=`${year.toString().padStart(4,'0')}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;$('prevDay').disabled=day===1;$('nextDay').disabled=day===days();const r=rowOf(day);$('daily-fields').innerHTML=groups.map(g=>`<div style="margin-top:17px"><div class="form-group-title"><i></i>${g.title}</div><div class="field-grid">${g.fields.map(f=>`<div class="field"><label for="field_${f.key}">${f.title} <span class="unit">(${f.unit})</span></label>${f.type==='check'?`<div class="checkline"><span class="subtle">সম্পন্ন হয়েছে?</span><label class="switch" aria-label="${f.title}"><input type="checkbox" id="field_${f.key}" data-field="${f.key}" ${r[f.key]===true?'checked':''}><span></span></label></div>`:isDurationField(f)?durationButton(f,r[f.key],'daily',day):`<input type="number" id="field_${f.key}" data-field="${f.key}" inputmode="decimal" min="0" max="99999" step="${f.step||1}" value="${typeof r[f.key]==='number'?r[f.key]:(reportVersion==='student'&&f.key===studentPrayerQazaKey?0:'')}">`}</div>`).join('')}</div></div>`).join('');v24RenderDailyNote();v35EnhanceDaily();}
+  $('dailyDatePicker').value=`${year.toString().padStart(4,'0')}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;$('prevDay').disabled=day===1;$('nextDay').disabled=day===days();const r=rowOf(day);$('daily-fields').innerHTML=groups.map(g=>`<div class="v37-daily-group"><div class="form-group-title"><i></i>${g.title}</div><div class="field-grid">${g.fields.map(f=>`<div class="field"><label for="field_${f.key}">${f.title} <span class="unit">(${f.unit})</span></label>${f.type==='check'?`<div class="checkline"><span class="subtle">সম্পন্ন হয়েছে?</span><label class="switch" aria-label="${f.title}"><input type="checkbox" id="field_${f.key}" data-field="${f.key}" ${r[f.key]===true?'checked':''}><span></span></label></div>`:isDurationField(f)?durationButton(f,r[f.key],'daily',day):`<input type="number" id="field_${f.key}" data-field="${f.key}" inputmode="decimal" min="0" max="99999" step="${f.step||1}" value="${typeof r[f.key]==='number'?r[f.key]:(reportVersion==='student'&&f.key===studentPrayerQazaKey?0:'')}">`}</div>`).join('')}</div></div>`).join('');v37DailyColumns();v24RenderDailyNote();v35EnhanceDaily();}
+function v37DailyColumns(){const root=$('daily-fields'),items=[...root.children];if(!items.length)return;const counts=items.map(g=>g.querySelectorAll('.field').length),total=counts.reduce((a,b)=>a+b,0);let split=items.length,score=Infinity,sum=0;for(let i=1;i<items.length;i++){sum+=counts[i-1];const diff=Math.abs(total-2*sum);if(diff<score){score=diff;split=i;}}const cols=[items.slice(0,split),items.slice(split)].filter(x=>x.length);root.replaceChildren(...cols.map(list=>{const col=document.createElement('div');col.className='v37-daily-column';col.append(...list);return col;}));}
 // Daily and monthly editors share the same storage and calculations.
 function writeEntry(entryDay,fieldKey,raw){
   const f=fields.find(x=>x.key===fieldKey);
@@ -2463,6 +2516,7 @@ async function importJSON(file){
         if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey)||!record||typeof record!=='object'||Array.isArray(record))continue;
         const y=Number(monthKey.slice(0,4)),m=Number(monthKey.slice(5,7))-1,maxday=new Date(y,m+1,0).getDate(),item={};
         for(const f of legacyGeneralFields){const v=record[f.key];if(typeof v==='number'&&Number.isFinite(v)&&v>0&&v<=(f.type==='check'?maxday:99999)&&(f.type!=='check'||Number.isInteger(v)))item[f.key]=v}
+        if(typeof record.__v37PlanNote==='string'&&record.__v37PlanNote.trim())item.__v37PlanNote=record.__v37PlanNote.slice(0,1500);
         if(Object.keys(item).length)safe.plans[monthKey]=item;
       }
     }
@@ -3104,6 +3158,7 @@ $('yearSelect').value=String(year);$('monthSelect').value=String(month);
 document.querySelectorAll('.sidebar .nav,.mobile-nav').forEach(nav=>nav.addEventListener('click',event=>{const b=event.target.closest('button[data-tab]');if(b)setTab(b.dataset.tab)}));
 $('goPlanFromDashboard').addEventListener('click',()=>setTab('planning'));
 $('viewPlanDashboard').addEventListener('click',()=>setTab('dashboard'));
+$('v37PlanNote').addEventListener('change',v37SavePlanNote);
 $('plan-fields').addEventListener('change',e=>{
   const pledge=e.target.closest('[data-prayer-pledge]');
   if(pledge){setPrayerPledge(pledge.checked,pledge.dataset.prayerPledge);$('plan-save-status').textContent='✓ অঙ্গীকার সংরক্ষিত হয়েছে';return;}
@@ -3712,5 +3767,6 @@ document.addEventListener('click',()=>schedule(),true);window.addEventListener('
 window.bswaV7Icons={svg,refresh,cleanIconSeparators:v27CleanIconSeparators};schedule();
 })();
 </script>
+<script id="bswa16-module-nav">(()=>{const html=document.documentElement;html.classList.add('bswa16-module');const side=document.querySelector('.shell>.sidebar'),head=document.querySelector('.hero-heading');if(!side||!head)return;side.id=side.id||'bswa16IndividualSidebar';const b=document.createElement('button');b.type='button';b.className='bswa16-toggle';b.id='bswa16ModuleToggle';b.setAttribute('aria-controls',side.id);const cover=document.createElement('div');cover.className='bswa16-cover';document.body.append(cover);head.prepend(b);const narrow=matchMedia('(max-width:820px)');function update(){const en=html.lang==='en',open=narrow.matches?html.classList.contains('bswa16-drawer'):!html.classList.contains('bswa16-collapsed');b.textContent='☰';b.setAttribute('aria-label',en?'Application menu':'অ্যাপ মেনু');b.title=b.getAttribute('aria-label');b.setAttribute('aria-expanded',String(open));}function close(){html.classList.remove('bswa16-drawer');update()}b.onclick=()=>{html.classList.toggle(narrow.matches?'bswa16-drawer':'bswa16-collapsed');update()};cover.onclick=close;side.addEventListener('click',e=>{if(narrow.matches&&e.target.closest('nav button'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&html.classList.contains('bswa16-drawer')){close();b.focus()}});narrow.addEventListener('change',close);new MutationObserver(update).observe(html,{attributes:true,attributeFilter:['lang']});update()})();</script>
 </body>
 </html>

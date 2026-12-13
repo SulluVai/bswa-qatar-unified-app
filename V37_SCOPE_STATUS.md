@@ -1,3 +1,9 @@
+> Current build: **V37 Dev16 — partial local UI checkpoint, NOT RC1.** See START_HERE_V37_DEV16.md, QA_V37_DEV16.md and V37_SCOPE_STATUS.md. No production deployment. Prior unfinished scope remains open.
+
+# Dev15 checkpoint
+
+Approved Daily Entry, Monthly Plan and separate Library sidebar UI implemented for local review. Core/source baseline passed; browser suites incomplete. All remaining scope and release gates in the Dev14 matrix below remain open. See QA_V37_DEV15.md.
+
 # V37 scope and completion status — Development 14 (release preparation)
 
 All 11 roadmap items remain the target. This is a **partial implementation**, not approval of reduced final scope. No production release.
@@ -38,3 +44,6 @@ Dev11 source and combined emulator tests passed in user logs. Dev12 adds derived
 
 ## Dev14 combined update (partial)
 Dev12 tests passed in user logs. Dev14 adds owner-private cloud book requests through existing support review (admin, not Library Manager), request notifications through the existing session-only inbox, searchable published book/syllabus metadata with exact-match local preview, prepared confirmation receipt PNG/PDF and unified image print, PDF sharing where supported, and corrected SVG logo. Original private files remain local. The remaining blockers in QA_V37_DEV14.md are still open, including structured syllabus publication, full reader, original receipt parity, administrative restore, global record search and comprehensive acceptance. Actual extended security suite is pending. Not RC1.
+
+## Dev16 checkpoint
+Shared navigation design and compact Monthly Plan controls with private note added; inherited and new core/source checks passed. Browser/emulator acceptance and all previously outstanding feature requirements remain open. See QA_V37_DEV16.md.

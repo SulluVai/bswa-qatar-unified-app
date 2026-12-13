@@ -45,3 +45,6 @@ V36-06 and V36-07 deferred to V37. No new full unit monthly plan or full persona
 
 ## V37 Development 1
 See CHANGELOG_V37_DEV1.md. V36 remains live.
+
+## Dev16 checkpoint
+Shared navigation design and compact Monthly Plan controls with private note added; inherited and new core/source checks passed. Browser/emulator acceptance and all previously outstanding feature requirements remain open. See QA_V37_DEV16.md.
