@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';import {collectPages} from '../public/v37-page-core.mjs';
+const rows=Array.from({length:251},(_,i)=>({id:String(i)}));const fetch=async(cursor,n)=>rows.slice(cursor?Number(cursor.id)+1:0,(cursor?Number(cursor.id)+1:0)+n);assert.deepEqual(await collectPages(fetch),rows);
+await assert.rejects(collectPages(fetch,{maxRecords:200}),/safe display limit/);await assert.rejects(collectPages(async()=>rows.slice(0,100)),/changed/);let checks=0;await assert.rejects(collectPages(fetch,{check:()=>{if(++checks>2)throw Error('Account changed');}}),/Account changed/);assert.equal((await collectPages(async()=>[])).length,0);console.log('PASS complete paged reads across 251 records, bounded overflow, duplicate and account-change rejection');

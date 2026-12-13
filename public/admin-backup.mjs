@@ -1,6 +1,7 @@
 /* BSWA V13 Spark: Admin-operated operational Firestore backup and safe merge restore.
    Not a Firebase Auth export. No Cloud Functions or billing required. */
-import {collection,doc,getDocs,getDoc,query,limit,startAfter,orderBy,documentId,runTransaction,setDoc,updateDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import {collection,doc,getDocsFromServer,getDoc,getDocFromServer,query,limit,startAfter,orderBy,documentId,runTransaction,setDoc,updateDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import {V37_ADMIN_EXPORT_COLLECTIONS,v37ExportOnly,privateLibraryBrowserKey,currentReceiptExportPath} from './v37-backup-core.mjs';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const stamp=()=>new Date().toISOString().slice(0,10);
@@ -9,7 +10,7 @@ const safe=path=>/^(accounts\/[^/]+|configuration\/[^/]+|personalData\/[^/]+\/it
 const financeExportOnly=path=>/^financeV33(?:Transactions\/[^/]+|Counters\/[^/]+|NotificationReads\/[^/]+\/items\/[^/]+)$/.test(path);
 const maintenanceExportOnly=path=>/^v34(?:MaintenanceLog|FinanceRecoveryLog)\/[^/]+$/.test(path)||path==='configuration/v34Maintenance';
 const v35ExportOnly=path=>/^(memberApprovalIdentities\/[^/]+|unitReportApprovals\/[^/]+|reportShares\/[^/]+(?:\/comments\/[^/]+)?)$/.test(path);
-const validBackupPath=path=>safe(path)||financeExportOnly(path)||maintenanceExportOnly(path)||v35ExportOnly(path);
+const validBackupPath=path=>safe(path)||financeExportOnly(path)||maintenanceExportOnly(path)||v35ExportOnly(path)||v37ExportOnly(path);
 const H=window.BSWAHub;
 function cloud(){const c=window.BSWACloud;if(!c?.ready||!c.getDatabase?.())throw Error('Firebase is not connected');if(H.current()?.role!=='admin')throw Error('Administrator access required');if(!navigator.onLine)throw Error('Connect to the internet first');return {db:c.getDatabase(),uid:c.getUser()};}
 let busy=false,fileData=null;
@@ -18,7 +19,7 @@ function download(name,data){const blob=new Blob([JSON.stringify(data,null,2)],{
 async function readCollection(db,path){const result=[],size=150;let cursor=null;
  for(let page=0;page<1000;page++){
   const c=collection(db,...path.split('/')),q=cursor?query(c,orderBy(documentId()),startAfter(cursor),limit(size)):query(c,orderBy(documentId()),limit(size));
-  const snap=await getDocs(q);
+  const snap=await getDocsFromServer(q);
   for(const d of snap.docs)result.push({path:path+'/'+d.id,data:JSON.parse(JSON.stringify(d.data()))});
   message(`Reading ${esc(path)} — ${result.length} documents`);
   if(snap.docs.length<size)break;
@@ -27,21 +28,25 @@ async function readCollection(db,path){const result=[],size=150;let cursor=null;
  }
  return result;
 }
-function getBrowser(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^(BSWA_|bswa-)/i.test(k)){const value=localStorage.getItem(k);if(value!==null)o[k]=value}}return o}
+function getBrowser(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^(BSWA_|bswa-)/i.test(k)&&!privateLibraryBrowserKey(k)){const value=localStorage.getItem(k);if(value!==null)o[k]=value}}return o}
 async function backup(){const {db,uid}=cloud();if(busy)return;busy=true;
  try{
   const accounts=await readCollection(db,'accounts');
   const scopes=new Set(['main',...H.unitRegistry().map(x=>x.id)]);
   for(const x of accounts){for(const id of x.data.access?.units||[])if(id!=='*')scopes.add(id);for(const id of Object.keys(x.data.access?.unitPermissions||{}))scopes.add(id)}
-  const paths=['configuration','usernameClaims','siteData/default/items','memberProfiles','publicCalendar','conflicts','syncIssues','activityHistory','v34MaintenanceLog','v34FinanceRecoveryLog','unitReportApprovals','memberApprovalIdentities','reportShares'];const activated=await getDoc(doc(db,'configuration','financeV33'));const hasFinance=activated.exists()&&activated.data().active===true;if(hasFinance)paths.push('financeV33Transactions','financeV33Counters');
+  const paths=['configuration','usernameClaims','siteData/default/items','memberProfiles','publicCalendar','conflicts','syncIssues','activityHistory','v34MaintenanceLog','v34FinanceRecoveryLog','unitReportApprovals','memberApprovalIdentities','reportShares',...V37_ADMIN_EXPORT_COLLECTIONS];const activated=await getDocFromServer(doc(db,'configuration','financeV33'));const hasFinance=activated.exists()&&activated.data().active===true;if(hasFinance)paths.push('financeV33Transactions','financeV33Counters');
   for(const s of scopes)paths.push('unitData/'+s+'/items');
   for(const a of accounts){const u=a.data.uid||a.path.split('/')[1];paths.push('personalData/'+u+'/items','notifications/'+u+'/items');if(hasFinance)paths.push('financeV33NotificationReads/'+u+'/items')}
   const docs=[...accounts];for(const p of paths){docs.push(...await readCollection(db,p))}
   for(const a of docs.filter(x=>/^reportShares\/[^/]+$/.test(x.path)))docs.push(...await readCollection(db,a.path+'/comments'));
+  // Current confirmations only; never broaden receipt list or personal-library permissions.
+  const epoch=docs.find(x=>x.path==='configuration/v34Maintenance')?.data?.financeEpoch||'';
+  for(const row of docs.filter(x=>x.path.startsWith('financeV33Transactions/'))){const path=currentReceiptExportPath(row,epoch);if(!path)continue;const r=await getDocFromServer(doc(db,...path.split('/')));if(r.exists())docs.push({path,data:JSON.parse(JSON.stringify(r.data()))});}
+  if(cloud().uid!==uid)throw Error('Account changed during backup. No file exported.');
   const result={format:'BSWA-SPARK-V13-OPERATIONAL-BACKUP',schema:1,backupKind:'complete',projectId:PROJECT,createdAt:new Date().toISOString(),createdBy:uid,personalReportSummary:v30CountPersonal(docs),
-   scope:'All app-accessible Firestore collections and locally stored BSWA data on this browser. Firebase Auth passwords/users and undeclared historical unit IDs are NOT included.',
+   scope:'Operational collections and current accessible receipt confirmations. Private library reading states, historical receipt confirmations, Auth credentials and undeclared historical unit IDs are NOT included.',
    unitScopes:[...scopes].sort(),collectionsScanned:paths.length+1,documents:docs,browser: $('v13IncludeBrowser').checked?getBrowser():null,
-   limitations:['Firebase Authentication credentials are not exported','Audit conflict and sync issue records are exported but not restored by the browser tool','Unknown historical unit IDs outside the current unit registry cannot be discovered automatically','Username claims are exported as reference but not automatically restored: restore requires validating account-to-claim consistency','V33 structured finance, counter, and approval read-history documents are exported when activated; immutable financial/audit records and finance activation/approver configuration are not replayed by browser restore. Trusted recovery requires a separately validated administrative process.', 'This is a manually downloaded snapshot; it is not an automated disaster-recovery solution']};
+   limitations:['Firebase Authentication credentials are not exported','Audit conflict and sync issue records are exported but not restored by the browser tool','Unknown historical unit IDs outside the current unit registry cannot be discovered automatically','Username claims are exported as reference but not automatically restored: restore requires validating account-to-claim consistency','V33 structured finance, counter, and approval read-history documents are exported when activated; immutable financial/audit records and finance activation/approver configuration are not replayed by browser restore. Trusted recovery requires a separately validated administrative process.', 'V37 manager grants, drafts, published metadata, help articles, support tickets and current receipt confirmations are export-only. Browser restore cannot replay these records. Historical receipt versions and owner-only library state are excluded. Use personal library backup for your own reading data.', 'This is a manually downloaded, non-atomic snapshot; it is not an automated disaster-recovery solution']};
   download('BSWA_V13_Operational_Backup_'+PROJECT+'_'+stamp()+'.json',result);
   message(`Backup created: ${docs.length} Firestore documents. Save the JSON securely and make another copy. ${result.unitScopes.length} units scanned.`);
  }catch(e){message('Backup could not complete: '+e.message);console.error(e)}finally{busy=false}}
@@ -85,8 +90,8 @@ async function restoreAccount(db,row,uid){const id=row.path.split('/')[1],ref=do
 }
 
 // V30: legacy seed collections and markers remain in the archived JSON, never in the restored active database.
-function v30LegacyRow(row){if(v35ExportOnly(row?.path||''))return true;if((['configuration/financeV33','configuration/financeCouncil','configuration/v34Maintenance'].includes(row?.path)||maintenanceExportOnly(row?.path||''))||window.BSWAFinance?.state().active===true&&/::(?:FINANCE|RECEIPT_COUNTERS)$/.test(String(row?.data?.key||'')))return true;const key=String(row?.data?.key||'');return /^BSWA_UNIT_V1::(ROSTER|COMMITTEE|COMMITTEE_ROSTER_V8)(?:$|::)/.test(key)||/::COMMITTEE_ROSTER_V8$/.test(key)}
-function v30LegacyBrowserKey(key){return /^BSWA_V12_OFFLINE_QUEUE::/.test(key)||/::(?:FINANCE|RECEIPT_COUNTERS)$/.test(key)||/^BSWA_UNIT_V1::(?:ROSTER|COMMITTEE|COMMITTEE_ROSTER_V8)(?:$|::)/.test(key)||/::COMMITTEE_ROSTER_V8$/.test(key)||/^BSWA_UNIT_V2::guest-[^:]+::(?:ROSTER|COMMITTEE)$/.test(key)}
+function v30LegacyRow(row){if(v37ExportOnly(row?.path||''))return true;if(v35ExportOnly(row?.path||''))return true;if((['configuration/financeV33','configuration/financeCouncil','configuration/v34Maintenance'].includes(row?.path)||maintenanceExportOnly(row?.path||''))||window.BSWAFinance?.state().active===true&&/::(?:FINANCE|RECEIPT_COUNTERS)$/.test(String(row?.data?.key||'')))return true;const key=String(row?.data?.key||'');return /^BSWA_UNIT_V1::(ROSTER|COMMITTEE|COMMITTEE_ROSTER_V8)(?:$|::)/.test(key)||/::COMMITTEE_ROSTER_V8$/.test(key)}
+function v30LegacyBrowserKey(key){return privateLibraryBrowserKey(key)||/^BSWA_V12_OFFLINE_QUEUE::/.test(key)||/::(?:FINANCE|RECEIPT_COUNTERS)$/.test(key)||/^BSWA_UNIT_V1::(?:ROSTER|COMMITTEE|COMMITTEE_ROSTER_V8)(?:$|::)/.test(key)||/::COMMITTEE_ROSTER_V8$/.test(key)||/^BSWA_UNIT_V2::guest-[^:]+::(?:ROSTER|COMMITTEE)$/.test(key)}
 function v30RestoreSection(row){const t=type(row.path);if(t==='personalData')return 'personal';if(t==='unitData'||t==='memberProfiles'||t==='publicCalendar')return 'unit';return 'shared';}
 function v30CountPersonal(documents){const items=documents.filter(x=>x.path?.startsWith('personalData/'));let periods=0,nonempty=0;const users=new Set();for(const r of items){users.add(r.path.split('/')[1]);try{const v=JSON.parse(r.data.payload||'{}');const vsets=Object.values(v.versions||{});const has=(v.reports&&Object.keys(v.reports).length)||(v.comments&&Object.keys(v.comments).length)||vsets.some(x=>x&&typeof x==='object'&&Object.keys(x.reports||{}).length);if(has)nonempty++;periods+=Object.keys(v.reports||{}).length+Object.keys(v.comments||{}).length;}catch{}}return {records:items.length,users:users.size,withData:nonempty,reportCommentMonthKeys:periods};}
 function v30RestoreEnabled(row){const part=v30RestoreSection(row);return (part==='personal'&&$('v30RestorePersonal').checked)||(part==='unit'&&$('v30RestoreUnit').checked)||(part==='shared'&&$('v30RestoreShared').checked);}
@@ -130,8 +135,8 @@ function init(){const button=document.createElement('button');button.type='butto
  const auth=$('portalAuthDialog');auth?.querySelector('.portal-dialog-inner')?.append(button);
  const dlg=document.createElement('dialog');dlg.id='v13BackupDialog';dlg.style.cssText='width:min(800px,calc(100vw - 20px));max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:15px;padding:24px;background:var(--surface);color:var(--ink)';
  dlg.innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px"><h2 style="margin:0">Firebase Backup & Restore / ব্যাকআপ</h2><button id="v13BackupClose" type="button">✕ Close</button></div>
- <p style="font-size:13px">Admin only. Export accessible Firestore application records and local BSWA data into a JSON file. This does <b>not</b> back up Firebase Authentication passwords or automatically scheduled backups. Store the file securely: it contains member and financial information.</p>
- <label style="display:block;margin:12px 0"><input type="checkbox" id="v13IncludeBrowser"> Include BSWA local browser data (Guest drafts and sync queues; may contain private data)</label>
+ <p style="font-size:13px">Admin only. Export accessible Firestore application records and local BSWA data into a JSON file. This does <b>not</b> back up Firebase Authentication passwords or automatically scheduled backups. Store the file securely: it contains member, financial and support information. V37 administrative records and current receipt confirmations are export-only; private reading data and historical receipt confirmations are excluded.</p>
+ <label style="display:block;margin:12px 0"><input type="checkbox" id="v13IncludeBrowser"> Include BSWA local browser data (Guest drafts and sync queues; excludes private library state but may contain other private data)</label>
  <button class="mini-btn" id="v13BackupNow" type="button" style="padding:11px">Download complete operational backup</button>
  <button class="mini-btn" id="v30PersonalBackupNow" type="button" style="padding:11px;margin-left:8px">Download Personal Reports only</button>
  <p style="font-size:12px">For full recovery, keep the complete operational backup. The Personal Reports-only file is an additional independent export, not a replacement.</p>
@@ -156,8 +161,8 @@ function init(){const button=document.createElement('button');button.type='butto
  $('v13RestoreFile').onchange=async()=>{fileData=null;$('v13RestoreSummary').textContent='';const f=$('v13RestoreFile').files[0];if(!f)return;
   try{if(f.size>100*1024*1024)throw Error('File over 100MB: use a dedicated workstation tool');const data=JSON.parse(await f.text());
    if(new Set(data.documents?.map(x=>x.path)||[]).size!==(data.documents?.length||0))throw Error('Duplicate document paths in backup');if(data.format!=='BSWA-SPARK-V13-OPERATIONAL-BACKUP'||data.projectId!==PROJECT||!Array.isArray(data.documents)||data.documents.some(x=>!x||typeof x.path!=='string'||!validBackupPath(x.path)))throw Error('Invalid format, wrong Firebase project, or unsafe document paths');
-   fileData=data;if(['finance-only','unit-only','selected-unit'].includes(data.backupKind)){$('v30RestorePersonal').checked=false;$('v30RestoreUnit').checked=data.backupKind!=='finance-only';$('v30RestoreShared').checked=false;}if(data.backupKind==='personal-only'){$('v30RestoreUnit').checked=false;$('v30RestoreShared').checked=false;$('v30RestorePersonal').checked=true;}const pc=v30CountPersonal(data.documents);const v1=data.documents.filter(v30LegacyRow).length;const financeOnly=data.documents.filter(x=>financeExportOnly(x.path)).length;
-   $('v13RestoreSummary').textContent=`${data.documents.length} Firestore documents; ${pc.records} Personal Report records for ${pc.users} accounts (${pc.withData} with report/comment content; ${pc.reportCommentMonthKeys} report/comment month keys); ${data.unitScopes?.length||0} unit scopes. ${v1} legacy/protected records and ${financeOnly} structured finance records will be excluded from browser restore. Backup ${data.createdAt} (${Math.ceil(f.size/1024)} KB). Firebase Authentication is not included.`;
+   fileData=data;if(['finance-only','unit-only','selected-unit'].includes(data.backupKind)){$('v30RestorePersonal').checked=false;$('v30RestoreUnit').checked=data.backupKind!=='finance-only';$('v30RestoreShared').checked=false;}if(data.backupKind==='personal-only'){$('v30RestoreUnit').checked=false;$('v30RestoreShared').checked=false;$('v30RestorePersonal').checked=true;}const pc=v30CountPersonal(data.documents);const v1=data.documents.filter(v30LegacyRow).length;const financeOnly=data.documents.filter(x=>financeExportOnly(x.path)).length;const v37Count=data.documents.filter(x=>v37ExportOnly(x.path)).length;
+   $('v13RestoreSummary').textContent=`${data.documents.length} Firestore documents; ${pc.records} Personal Report records for ${pc.users} accounts (${pc.withData} with report/comment content; ${pc.reportCommentMonthKeys} report/comment month keys); ${data.unitScopes?.length||0} unit scopes. ${v1} legacy/protected records and ${financeOnly} structured finance records will be excluded from browser restore. ${v37Count} V37 export-only records are included in the protected count and will not be restored. Backup ${data.createdAt} (${Math.ceil(f.size/1024)} KB). Firebase Authentication is not included.`;
   }catch(e){$('v13RestoreSummary').textContent='Invalid backup: '+e.message}
  };
  function update(){const isAdmin=H.current()?.role==='admin';button.hidden=!isAdmin;const b=$('v30SettingsRestore');if(b)b.hidden=!isAdmin;v30OfferRestore(isAdmin)}
