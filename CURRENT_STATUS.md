@@ -1,3 +1,5 @@
+> Current build: **V37 Pre-RC1 reports checkpoint — LOCAL TEST ONLY, NOT RC1.** See START_HERE_V37_PRE_RC1_REPORTS.md. Outstanding scope remains; production deployment blocked.
+
 > V37 pre-RC1 startup checkpoint: see PRE_RC1_CHECKPOINT.md. Startup source fixes and isolated regression checks completed; outstanding scope remains. NOT RC1.
 
 > Current build: **V37 Dev16 — partial local UI checkpoint, NOT RC1.** See START_HERE_V37_DEV16.md, QA_V37_DEV16.md and V37_SCOPE_STATUS.md. No production deployment. Prior unfinished scope remains open.
