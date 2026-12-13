@@ -1,4 +1,4 @@
-# V37 scope and completion status — Development 11 (release preparation)
+# V37 scope and completion status — Development 12 (release preparation)
 
 All 11 roadmap items remain the target. This is a **partial implementation**, not approval of reduced final scope. No production release.
 
@@ -32,3 +32,6 @@ See CHANGELOG_V37_DEV2.md, QA_V37_DEV2.md and START_HERE_V37_DEV2.md. The 13 app
 
 ## Dev11 additions and verified baseline
 User Dev10 logs: all 13 core/source checks and eight emulator suites passed; private source exclusion confirmed. Dev11 adds account-bound local personal reading backup/restore, export-only administrative V37 and current receipt backup, private-library browser key exclusion, and bounded paginated reads for support/help/library lists. Actual new query emulator tests pending. No change to Firestore rules; historical receipt export and administrative restore remain pending. See QA_V37_DEV11.md. No RC1 designation or production deploy.
+
+## Dev12 update
+Dev11 source and combined emulator tests passed in user logs. Dev12 adds derived support notifications to the shared inbox: owner status updates and admin pending requests, account-bound in-memory read markers, privacy-safe generic labels, refresh on sign-in/inbox/focus and every two minutes while visible. No new Firestore rules or data collections. No cross-device read markers, external push, receipt notifications, or cloud book-request notifications. Browser test uses synthetic data and mocked transport. All remaining Dev11 blockers apply except the implemented support inbox portion. Not RC1.

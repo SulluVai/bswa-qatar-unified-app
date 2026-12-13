@@ -1,3 +1,5 @@
+> Current build: **V37 Dev12 — local test only.** See START_HERE_V37_DEV12.md, QA_V37_DEV12.md and V37_SCOPE_STATUS.md. No production deployment.
+
 > Current build: **V37 Dev4, local test only.** See START_HERE_V37_DEV4.md, V37_SCOPE_STATUS.md, QA_V37_DEV4.md. Do not use historic production deployment steps for V37 Dev4.
 
 # BSWA roadmap
