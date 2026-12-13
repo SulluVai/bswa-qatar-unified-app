@@ -1,0 +1,28 @@
+import * as cloud from './v37-receipt-cloud.mjs';
+import {receiptNumber} from './v37-receipt-core.mjs';
+// Text nodes only; do not inject stored HTML. Receipt confirmations stay separate from ledger data.
+export function mountReceiptConfirmation(panel,{T,valid,txid=null}){
+ const d=panel.ownerDocument,root=d.createElement('section');root.className='v37-receipt-confirmation v36-section';panel.append(root);
+ const el=(tag,text,into=root)=>{const e=d.createElement(tag);if(text)e.textContent=text;into.append(e);return e;};
+ el('h3',T('ডিজিটাল রসিদ নিশ্চিতকরণ (পরীক্ষামূলক)','Electronic receipt confirmation (test)'));
+ el('p',T('সংশ্লিষ্ট যাচাইকৃত সদস্য অ্যাকাউন্ট প্রয়োজন। অর্থ লেনদেন অপরিবর্তিত থাকে।','Requires verified linked member accounts. The financial transaction is not changed.'));
+ const label=el('label',T('রসিদ যাচাই কোড','Receipt reference code'));const key=el('input','',label);key.maxLength=133;key.readOnly=!!txid;key.style.width='100%';
+ const status=el('p','');status.setAttribute('role','status');const display=el('div','');const buttons=[];let busy=false,loaded=null,current=null,loadedKey='';
+ const check=()=>{if(!root.isConnected||!valid())throw Error('Account or receipt changed. Reopen.');};
+ const authChange=()=>{if(!valid()){root.remove();window.removeEventListener('bswa-hub-auth-changed',authChange);}};window.addEventListener('bswa-hub-auth-changed',authChange);
+ const observer=new MutationObserver(()=>{if(!root.isConnected||!valid()){root.remove();observer.disconnect();window.removeEventListener('bswa-hub-auth-changed',authChange);}});observer.observe(d.body,{childList:true,subtree:true});
+ const button=(bn,en,fn)=>{const b=el('button',T(bn,en));b.type='button';b.className='btn secondary v36-action';b.onclick=()=>run(fn);buttons.push(b);return b;};
+ function show(){display.replaceChildren();const s=loaded?.snapshot||current?.snapshot;if(!s)return;for(const [a,b] of [[T('রসিদ','Receipt'),receiptNumber(s)],[T('লেনদেনের তারিখ','Date'),s.date],[T('যে মাসের এয়ানত','Contribution month'),s.collectionMonth||'—'],[T('পরিমাণ','Amount'),(s.amountMinor/100).toFixed(2)+' QAR'],[T('প্রদানকারী','Recorded contributor'),s.party||'—'],[T('খাত','Category'),s.category],[T('সংস্করণ','Revision'),String(s.revision)]])el('p',a+': '+b,display);for(const [k,name] of [['receiver',T('গ্রহণকারীর স্বাক্ষর','Receiver confirmation')],['contributor',T('প্রদানকারীর স্বাক্ষর','Contributor confirmation')]]){const x=loaded?.[k];el('p',name+': '+(x?x.actorName+' · '+x.memberIdentity.unitName+' · '+(x.memberIdentity.responsibility||'—')+' · '+(x.at?.toDate?.().toLocaleString()||'') : T('নিশ্চিত নয়','Not confirmed')),display);}}
+ function refresh(){buttons.forEach(b=>b.disabled=busy);receiver.disabled=busy||!current?.receiverEligible||!!loaded||!loadedKey;let ownPid='';try{ownPid=cloud.receiptSession().personId;}catch{}contributor.disabled=busy||!loaded||!!loaded.contributor||!ownPid||loaded.snapshot.personId!==ownPid||!loadedKey||key.value.trim()!==loadedKey;copy.disabled=busy||!loadedKey;print.disabled=busy||!loaded||!loadedKey;}
+ async function run(fn){if(busy)return;busy=true;refresh();try{check();await fn();check();}catch(e){loaded=null;current=null;loadedKey='';display.replaceChildren();status.textContent=e?.message||String(e);}finally{busy=false;refresh();}}
+ async function reload(){loaded=null;current=null;loadedKey='';if(txid){current=await cloud.currentReceipt(txid);check();key.value=current.key;}const k=key.value.trim();const r=await cloud.readReceipt(k);check();if(key.value.trim()!==k)throw Error('Reference changed. Reload.');loaded=r;loadedKey=k;show();status.textContent=r?T('সার্ভার রেকর্ড লোড হয়েছে','Server record loaded')+' · '+new Date().toLocaleTimeString():T('গ্রহণকারীর নিশ্চিতকরণ বাকি','Receiver confirmation pending');}
+ button('রসিদ যাচাই','Load current receipt',reload);
+ const receiver=button('গ্রহণকারী হিসেবে নিশ্চিত করুন','Confirm as receiver',async()=>{if(!current?.receiverEligible||key.value.trim()!==loadedKey)throw Error('Reload first.');if(!window.confirm(T('এই রসিদের তথ্য সঠিক বলে নিশ্চিত করছেন?','Confirm receipt details are correct?')))return;await cloud.confirmReceiver(loadedKey);check();await reload();});
+ const contributor=button('প্রদানকারী হিসেবে নিশ্চিত করুন','Confirm as contributor',async()=>{if(!loaded||key.value.trim()!==loadedKey)throw Error('Reload first.');if(!window.confirm(T('এই এয়ানতের পরিমাণ ও তথ্য নিশ্চিত করছেন?','Confirm this contribution amount and details?')))return;await cloud.confirmContributor(loadedKey);check();await reload();});
+ const copy=button('যাচাই কোড কপি','Copy reference',async()=>{await navigator.clipboard.writeText(loadedKey);status.textContent=T('কপি হয়েছে','Copied');});
+ const print=button('নিশ্চিতকরণ রসিদ প্রিন্ট / PDF','Print confirmation receipt / PDF',async()=>{if(!loaded||!loadedKey||key.value.trim()!==loadedKey)throw Error('Reload first.');const w=window.open('','_blank');if(!w)throw Error('Allow popups to print.');try{const k=loadedKey,r=await cloud.readReceipt(k);check();if(!r||key.value.trim()!==k)throw Error('Current receipt unavailable.');const m=await import('./v37-receipt-print.mjs');check();m.renderConfirmationPrint(w,r,k,T);}catch(e){w.close();throw e;}});
+ key.addEventListener('input',()=>{loaded=null;current=null;loadedKey='';display.replaceChildren();refresh();});
+ // Printing remains a manual receipt plus separately displayed authenticated acknowledgement; no certified PDF signature claimed.
+ el('p',T('নিশ্চিতকরণ রসিদ A5 বা A4-এ প্রিন্ট করা যায়। আগের PNG রসিদ আলাদা থাকে।','Print the current confirmation receipt in A5 or A4. The original PNG receipt remains separate.'));
+ refresh();
+}

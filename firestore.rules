@@ -632,6 +632,70 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // V37 Dev9/10: immutable, version-bound account receipt acknowledgements.
+    // No financial transaction write, public verification or list access is granted.
+    function v37ReceiptLive(txid,event) {
+      let t = get(financeEntryPath(txid)).data;
+      return t.lastEventId==event && t.type=='income' && t.status=='posted' && t.details.paid==true
+        && t.details.category in ['জনশক্তি এয়ানত','শুভাকাঙ্খী এয়ানত'] && v34FinanceCurrent(t);
+    }
+    function v37ReceiptSnapshot(txid,s) {
+      let t=get(financeEntryPath(txid)).data;
+      return s=={'unitId':t.unitId,'receiptYear':t.receiptYear,'receiptSequence':t.receiptSequence,
+        'revision':t.revision,'epoch':t.get('epoch',''),'date':t.details.date,'amountMinor':t.details.amountMinor,
+        'category':t.details.category,'collectionMonth':t.details.collectionMonth,'personId':t.details.personId,
+        'party':t.details.party,'method':t.details.method};
+    }
+    function v37ReceiptParty(pid) {
+      return signed() && exists(accountPath()) && pid is string && pid.size()>0
+        && get(accountPath()).data.get('personId','')==pid && get(v36MemberPath(pid)).data.ownerUid==request.auth.uid;
+    }
+    function v37ReceiptSigner(s) {
+      return s is map && s.keys().hasOnly(['actorUid','actorName','memberIdentity','at']) && s.keys().size()==4
+        && s.actorUid==request.auth.uid && s.at==request.time && v36ApprovalActor(s);
+    }
+    match /v37ReceiptConfirmations/{txid}/versions/{event} {
+      allow get: if signed() && v37ReceiptLive(txid,event)
+        && (unitAllowed(get(financeEntryPath(txid)).data.unitId,false)
+          || (resource!=null && v37ReceiptParty(resource.data.snapshot.personId)));
+      allow list: if false;
+      allow create: if signed() && v34FinanceWrite() && v37ReceiptLive(txid,event)
+        && unitAllowed(get(financeEntryPath(txid)).data.unitId,true)
+        && get(financeEntryPath(txid)).data.requesterUid==request.auth.uid
+        && request.resource.data.keys().hasOnly(['snapshot','receiver','contributor']) && request.resource.data.keys().size()==3
+        && v37ReceiptSnapshot(txid,request.resource.data.snapshot)
+        && v37ReceiptSigner(request.resource.data.receiver) && request.resource.data.contributor==null;
+      allow update: if signed() && v34FinanceWrite() && v37ReceiptLive(txid,event)
+        && v37ReceiptParty(resource.data.snapshot.personId) && resource.data.contributor==null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['contributor'])
+        && v37ReceiptSigner(request.resource.data.contributor)
+        && request.resource.data.contributor.memberIdentity.personId==resource.data.snapshot.personId;
+      allow delete: if false;
+    }
+
+    // Explicit administrator-approved metadata only; no draft details or original book files.
+    function v37PublishedShape(d) {
+      return d.keys().hasOnly(['kind','title','author','category','draftRevision','revision','status','rightsConfirmed','updatedAt'])
+        && d.keys().size()==9 && d.kind in ['book','syllabus'] && d.title is string && d.title.size()>0 && d.title.size()<=240
+        && d.author is string && d.author.size()<=240 && d.category is string && d.category.size()<=120
+        && d.draftRevision is int && d.draftRevision>=1 && d.revision is int && d.revision>=1
+        && d.status in ['published','archived'] && d.rightsConfirmed==true && d.updatedAt==request.time;
+    }
+    function v37PublishedSource(id,d) {
+      let x=get(/databases/$(database)/documents/v37LibraryDrafts/$(id)).data;
+      return x.status=='draft' && x.revision==d.draftRevision && x.kind==d.kind && x.title==d.title && x.author==d.author && x.category==d.category;
+    }
+    match /v37LibraryPublished/{id} {
+      allow get,list: if admin() || resource.data.status=='published';
+      allow create: if admin() && v37LibraryUnlocked() && v37PublishedShape(request.resource.data)
+        && request.resource.data.revision==1 && request.resource.data.status=='published' && v37PublishedSource(id,request.resource.data);
+      allow update: if admin() && v37LibraryUnlocked() && v37PublishedShape(request.resource.data)
+        && request.resource.data.revision==resource.data.revision+1
+        && ((request.resource.data.status=='published' && v37PublishedSource(id,request.resource.data))
+          || (request.resource.data.status=='archived' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','revision','updatedAt'])));
+      allow delete: if false;
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }

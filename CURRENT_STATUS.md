@@ -1,3 +1,7 @@
+# Latest development status: V37 Dev10
+
+Combined Dev9/10 local build: account receipt confirmations, separate A5/A4 confirmation receipt, admin-approved metadata publication, opt-in conflict-safe personal sync. Core and isolated browser checks pass; new rules await real emulator verification. Remaining scope and production guard active. V36 remains live per user report.
+
 # Latest development status: V37 Dev8
 
 Programme and finance report extension for local testing only. Dev7 user-supplied security logs passed. Dev8 unchanged Firestore rules, source and focused browser tests passed; full acceptance and remaining roadmap pending. V36 remains live. See START_HERE_V37_DEV8.md, QA_V37_DEV8.md and V37_SCOPE_STATUS.md.

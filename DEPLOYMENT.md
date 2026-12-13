@@ -1,3 +1,5 @@
+> Current build: **V37 Dev10, local test only.** Read START_HERE_V37_DEV10.md. Production deploy guard remains active; historic deployment commands below do not apply.
+
 > Current build: **V37 Dev4, local test only.** See START_HERE_V37_DEV4.md, V37_SCOPE_STATUS.md, QA_V37_DEV4.md. Do not use historic production deployment steps for V37 Dev4.
 
 # Deployment gate
