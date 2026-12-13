@@ -1,3 +1,5 @@
+> **SUPERSEDED — DO NOT DEPLOY.** The owner requested completion of the deferred scope before release. Prior approval is withdrawn; the alternate predeploy command now refuses deployment. This document is historical only.
+
 # BSWA V37 RC1 Limited — release candidate, not yet authorized for live deployment
 
 Basis: V37 Pre-RC1 Library/Help + Final Integration Patch, with the owner's decision to consider manual acceptance completed. This is an approval of acceptance, not evidence of completed real-account/device testing. This candidate proposes a **Hosting-only** release of the implemented non-emulator functionality. Full original V37 is not complete. The owner must explicitly accept the deferred production features before the live release. No deployment, merge or data migration has been performed.

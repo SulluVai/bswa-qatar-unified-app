@@ -16,3 +16,12 @@ export function parseSyllabusLines(text){
 export function encodeSyllabus(sections){const encoded=PREFIX+JSON.stringify(validate(sections));if(encoded.length>8000)throw Error('Syllabus exceeds cloud draft limit.');return encoded;}
 export function decodeSyllabus(details){if(typeof details!=='string'||!details.startsWith(PREFIX))return null;if(details.length>8000)throw Error('Syllabus exceeds cloud draft limit.');return validate(JSON.parse(details.slice(PREFIX.length)));}
 export function syllabusLines(sections){return validate(sections).map(s=>['# '+s.name,...s.items.map(i=>'- '+i)].join('\n')).join('\n\n');}
+
+// A publication is an explicitly approved snapshot, not a live view of private drafts.
+export function syllabusPublicationDetails(draft){
+ if(draft?.kind!=='syllabus'||draft.status!=='draft')throw Error('Select a saved active syllabus draft.');
+ const parsed=decodeSyllabus(draft.details);
+ if(!parsed)throw Error('Convert the syllabus to structured sections and save it before publication.');
+ // The server compares this exact string with the saved source revision. Do not normalize it here.
+ return draft.details;
+}

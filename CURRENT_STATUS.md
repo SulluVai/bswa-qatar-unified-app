@@ -1,3 +1,5 @@
+> **Current build: V37 full-scope development checkpoint — local only.** Owner superseded the limited release. Structured syllabus publication, contributor receipt discovery and Help Center version history added; new rules need emulator verification. See START_HERE_V37_FULL_SCOPE.md and QA_V37_FULL_SCOPE.md. Both deployment guards active.
+
 > Current build: **V37 Pre-RC1 Finance/Admin checkpoint — partial local test only, NOT RC1.** See START_HERE_V37_PRE_RC1_FINANCE_ADMIN.md. Receipt inbox and read-only restore preflight added; remaining scope and production guard retained.
 
 > Current build: **V37 Pre-RC1 reports checkpoint — LOCAL TEST ONLY, NOT RC1.** See START_HERE_V37_PRE_RC1_REPORTS.md. Outstanding scope remains; production deployment blocked.

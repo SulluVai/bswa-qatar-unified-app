@@ -605,15 +605,48 @@ service cloud.firestore {
         && d.reviewedBy is string && d.revision is int && d.revision>=1
         && d.createdAt is timestamp && d.updatedAt==request.time;
     }
+    // Immutable history for NEW revisions only. Existing snapshots are never backdated.
+    function v37TicketHistoryBound(id,d) {
+      let rev = string(d.revision);
+      return getAfter(/databases/$(database)/documents/v37SupportTickets/$(id)/versions/$(rev)).data
+        == {'snapshot':d,'actorUid':request.auth.uid};
+    }
+    function v37ArticleHistoryBound(id,d) {
+      let rev = string(d.revision);
+      return getAfter(/databases/$(database)/documents/v37HelpArticles/$(id)/versions/$(rev)).data
+        == {'snapshot':d,'actorUid':request.auth.uid};
+    }
+    function v37HelpHistoryWrite(parent,rev) {
+      let d = request.resource.data;
+      let next = getAfter(parent).data;
+      return d.keys().hasOnly(['snapshot','actorUid']) && d.keys().size()==2
+        && d.actorUid==request.auth.uid && d.snapshot==next && next.updatedAt==request.time
+        && rev==string(next.revision)
+        && ((!exists(parent) && next.revision==1) || (exists(parent) && next.revision==get(parent).data.revision+1));
+    }
+    match /v37SupportTickets/{id}/versions/{rev} {
+      allow get,list: if admin() || (v37SupportAccount() && get(/databases/$(database)/documents/v37SupportTickets/$(id)).data.ownerUid==request.auth.uid);
+      allow create: if v37SupportAccount() && v37LibraryUnlocked()
+        && v37HelpHistoryWrite(/databases/$(database)/documents/v37SupportTickets/$(id),rev);
+      allow update,delete: if false;
+    }
+    match /v37HelpArticles/{id}/versions/{rev} {
+      allow get,list: if admin();
+      allow create: if admin() && v37LibraryUnlocked()
+        && v37HelpHistoryWrite(/databases/$(database)/documents/v37HelpArticles/$(id),rev);
+      allow update,delete: if false;
+    }
     match /v37SupportTickets/{id} {
       allow get, list: if admin() || (v37SupportAccount() && resource.data.ownerUid==request.auth.uid);
       allow create: if v37SupportAccount() && v37LibraryUnlocked() && v37SupportTicket(request.resource.data)
         && request.resource.data.ownerUid==request.auth.uid && request.resource.data.status=='open'
         && request.resource.data.reply=='' && request.resource.data.reviewedBy==''
-        && request.resource.data.revision==1 && request.resource.data.createdAt==request.time;
+        && request.resource.data.revision==1 && request.resource.data.createdAt==request.time
+        && v37TicketHistoryBound(id,request.resource.data);
       allow update: if admin() && v37LibraryUnlocked() && v37SupportTicket(request.resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reply','reviewedBy','revision','updatedAt'])
-        && request.resource.data.reviewedBy==request.auth.uid && request.resource.data.revision==resource.data.revision+1;
+        && request.resource.data.reviewedBy==request.auth.uid && request.resource.data.revision==resource.data.revision+1
+        && v37TicketHistoryBound(id,request.resource.data);
       allow delete: if false;
     }
     function v37HelpArticle(d) {
@@ -627,8 +660,10 @@ service cloud.firestore {
     }
     match /v37HelpArticles/{id} {
       allow get, list: if admin() || resource.data.status=='published';
-      allow create: if admin() && v37LibraryUnlocked() && v37HelpArticle(request.resource.data) && request.resource.data.revision==1;
-      allow update: if admin() && v37LibraryUnlocked() && v37HelpArticle(request.resource.data) && request.resource.data.revision==resource.data.revision+1;
+      allow create: if admin() && v37LibraryUnlocked() && v37HelpArticle(request.resource.data) && request.resource.data.revision==1
+        && v37ArticleHistoryBound(id,request.resource.data);
+      allow update: if admin() && v37LibraryUnlocked() && v37HelpArticle(request.resource.data) && request.resource.data.revision==resource.data.revision+1
+        && v37ArticleHistoryBound(id,request.resource.data);
       allow delete: if false;
     }
 
@@ -673,17 +708,41 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Explicit administrator-approved metadata only; no draft details or original book files.
+    // Owner-scoped discovery for contributors who cannot read the unit ledger.
+    // Indexes are not financial records, and cannot grant access to stale confirmations.
+    function v37InboxSource(d) {
+      let r = getAfter(/databases/$(database)/documents/v37ReceiptConfirmations/$(d.txid)/versions/$(d.event)).data;
+      return v37ReceiptLive(d.txid,d.event) && r.snapshot.personId==d.personId
+        && r.receiver.actorUid==request.auth.uid;
+    }
+    match /v37ReceiptInboxEntries/{entry} {
+      allow get,list: if admin() || v37ReceiptParty(resource.data.personId);
+      allow create: if signed() && v34FinanceWrite()
+        && request.resource.data.keys().hasOnly(['personId','txid','event','createdAt'])
+        && request.resource.data.keys().size()==4
+        && request.resource.data.personId is string && request.resource.data.personId.size()>0
+        && request.resource.data.personId.size()<=240
+        && request.resource.data.txid is string && request.resource.data.txid.matches('^[A-Za-z0-9_-]{1,100}$')
+        && request.resource.data.event is string && request.resource.data.event.matches('^[a-f0-9]{32}$')
+        && entry==request.resource.data.txid+'_'+request.resource.data.event
+        && request.resource.data.createdAt==request.time && v37InboxSource(request.resource.data);
+      allow update,delete: if false;
+    }
+
+    // Explicit administrator-approved metadata and structured study requirements only; no original book files.
     function v37PublishedShape(d) {
-      return d.keys().hasOnly(['kind','title','author','category','draftRevision','revision','status','rightsConfirmed','updatedAt'])
-        && d.keys().size()==9 && d.kind in ['book','syllabus'] && d.title is string && d.title.size()>0 && d.title.size()<=240
+      return d.keys().hasOnly(['kind','title','author','category','draftRevision','revision','status','rightsConfirmed','updatedAt','syllabusDetails'])
+        && d.keys().hasAll(['kind','title','author','category','draftRevision','revision','status','rightsConfirmed','updatedAt'])
+        && (!('syllabusDetails' in d) || (d.kind=='syllabus' && d.syllabusDetails is string && d.syllabusDetails.size()<=8000 && d.syllabusDetails.matches('^BSWA_SYLLABUS_V1:.*$')))
+        && d.kind in ['book','syllabus'] && d.title is string && d.title.size()>0 && d.title.size()<=240
         && d.author is string && d.author.size()<=240 && d.category is string && d.category.size()<=120
         && d.draftRevision is int && d.draftRevision>=1 && d.revision is int && d.revision>=1
         && d.status in ['published','archived'] && d.rightsConfirmed==true && d.updatedAt==request.time;
     }
     function v37PublishedSource(id,d) {
       let x=get(/databases/$(database)/documents/v37LibraryDrafts/$(id)).data;
-      return x.status=='draft' && x.revision==d.draftRevision && x.kind==d.kind && x.title==d.title && x.author==d.author && x.category==d.category;
+      return x.status=='draft' && x.revision==d.draftRevision && x.kind==d.kind && x.title==d.title && x.author==d.author && x.category==d.category
+        && (!('syllabusDetails' in d) || (x.kind=='syllabus' && d.syllabusDetails==x.details));
     }
     match /v37LibraryPublished/{id} {
       allow get,list: if admin() || resource.data.status=='published';
@@ -691,7 +750,8 @@ service cloud.firestore {
         && request.resource.data.revision==1 && request.resource.data.status=='published' && v37PublishedSource(id,request.resource.data);
       allow update: if admin() && v37LibraryUnlocked() && v37PublishedShape(request.resource.data)
         && request.resource.data.revision==resource.data.revision+1
-        && ((request.resource.data.status=='published' && v37PublishedSource(id,request.resource.data))
+        && ((request.resource.data.status=='published' && v37PublishedSource(id,request.resource.data)
+            && (!('syllabusDetails' in resource.data) || 'syllabusDetails' in request.resource.data))
           || (request.resource.data.status=='archived' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','revision','updatedAt'])));
       allow delete: if false;
     }

@@ -1,3 +1,5 @@
+> **Full-scope checkpoint (limited release superseded):** structured syllabus publication, owner-scoped contributor receipt discovery and immutable new Help Center revisions implemented for demo testing. New rules supplied, not yet executed. Full book publication, attachment support, protected recovery and production activation remain open. See START_HERE_V37_FULL_SCOPE.md and QA_V37_FULL_SCOPE.md.
+
 > Current build: **V37 Pre-RC1 Library/Help — partial local test only, NOT RC1.** Structured syllabus drafts, Access Manager role controls, support queue filters and hub version labels added. See START_HERE_V37_PRE_RC1_LIBRARY_HELP.md. Existing release gates retained.
 
 > Current build: **V37 Pre-RC1 Finance/Admin checkpoint — partial local test only, NOT RC1.** See START_HERE_V37_PRE_RC1_FINANCE_ADMIN.md. Receipt inbox and read-only restore preflight added; remaining scope and production guard retained.
