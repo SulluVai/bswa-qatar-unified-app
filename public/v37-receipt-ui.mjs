@@ -1,12 +1,12 @@
 import * as cloud from './v37-receipt-cloud.mjs';
 import {receiptNumber} from './v37-receipt-core.mjs';
 // Text nodes only; do not inject stored HTML. Receipt confirmations stay separate from ledger data.
-export function mountReceiptConfirmation(panel,{T,valid,txid=null}){
+export function mountReceiptConfirmation(panel,{T,valid,txid=null,initialKey=""}){
  const d=panel.ownerDocument,root=d.createElement('section');root.className='v37-receipt-confirmation v36-section';panel.append(root);
  const el=(tag,text,into=root)=>{const e=d.createElement(tag);if(text)e.textContent=text;into.append(e);return e;};
  el('h3',T('ডিজিটাল রসিদ নিশ্চিতকরণ (পরীক্ষামূলক)','Electronic receipt confirmation (test)'));
  el('p',T('সংশ্লিষ্ট যাচাইকৃত সদস্য অ্যাকাউন্ট প্রয়োজন। অর্থ লেনদেন অপরিবর্তিত থাকে।','Requires verified linked member accounts. The financial transaction is not changed.'));
- const label=el('label',T('রসিদ যাচাই কোড','Receipt reference code'));const key=el('input','',label);key.maxLength=133;key.readOnly=!!txid;key.style.width='100%';
+ const label=el('label',T('রসিদ যাচাই কোড','Receipt reference code'));const key=el('input','',label);key.maxLength=133;key.readOnly=!!txid;key.value=initialKey;key.style.width='100%';
  const status=el('p','');status.setAttribute('role','status');const display=el('div','');const buttons=[];let busy=false,loaded=null,current=null,loadedKey='';
  const check=()=>{if(!root.isConnected||!valid())throw Error('Account or receipt changed. Reopen.');};
  const authChange=()=>{if(!valid()){root.remove();window.removeEventListener('bswa-hub-auth-changed',authChange);}};window.addEventListener('bswa-hub-auth-changed',authChange);
@@ -17,8 +17,8 @@ export function mountReceiptConfirmation(panel,{T,valid,txid=null}){
  async function run(fn){if(busy)return;busy=true;refresh();try{check();await fn();check();}catch(e){loaded=null;current=null;loadedKey='';display.replaceChildren();status.textContent=e?.message||String(e);}finally{busy=false;refresh();}}
  async function reload(){loaded=null;current=null;loadedKey='';if(txid){current=await cloud.currentReceipt(txid);check();key.value=current.key;}const k=key.value.trim();const r=await cloud.readReceipt(k);check();if(key.value.trim()!==k)throw Error('Reference changed. Reload.');loaded=r;loadedKey=k;show();status.textContent=r?T('সার্ভার রেকর্ড লোড হয়েছে','Server record loaded')+' · '+new Date().toLocaleTimeString():T('গ্রহণকারীর নিশ্চিতকরণ বাকি','Receiver confirmation pending');}
  button('রসিদ যাচাই','Load current receipt',reload);
- const receiver=button('গ্রহণকারী হিসেবে নিশ্চিত করুন','Confirm as receiver',async()=>{if(!current?.receiverEligible||key.value.trim()!==loadedKey)throw Error('Reload first.');if(!window.confirm(T('এই রসিদের তথ্য সঠিক বলে নিশ্চিত করছেন?','Confirm receipt details are correct?')))return;await cloud.confirmReceiver(loadedKey);check();await reload();});
- const contributor=button('প্রদানকারী হিসেবে নিশ্চিত করুন','Confirm as contributor',async()=>{if(!loaded||key.value.trim()!==loadedKey)throw Error('Reload first.');if(!window.confirm(T('এই এয়ানতের পরিমাণ ও তথ্য নিশ্চিত করছেন?','Confirm this contribution amount and details?')))return;await cloud.confirmContributor(loadedKey);check();await reload();});
+ const receiver=button('গ্রহণকারী হিসেবে নিশ্চিত করুন','Confirm as receiver',async()=>{if(!current?.receiverEligible||key.value.trim()!==loadedKey)throw Error('Reload first.');if(!window.confirm(T('এই রসিদের তথ্য সঠিক বলে নিশ্চিত করছেন?','Confirm receipt details are correct?')))return;await cloud.confirmReceiver(loadedKey);window.dispatchEvent(new Event("bswa-v37-receipt-changed"));try{window.parent.dispatchEvent(new Event("bswa-v37-receipt-changed"));}catch{}check();await reload();});
+ const contributor=button('প্রদানকারী হিসেবে নিশ্চিত করুন','Confirm as contributor',async()=>{if(!loaded||key.value.trim()!==loadedKey)throw Error('Reload first.');if(!window.confirm(T('এই এয়ানতের পরিমাণ ও তথ্য নিশ্চিত করছেন?','Confirm this contribution amount and details?')))return;await cloud.confirmContributor(loadedKey);window.dispatchEvent(new Event("bswa-v37-receipt-changed"));try{window.parent.dispatchEvent(new Event("bswa-v37-receipt-changed"));}catch{}check();await reload();});
  const copy=button('যাচাই কোড কপি','Copy reference',async()=>{await navigator.clipboard.writeText(loadedKey);status.textContent=T('কপি হয়েছে','Copied');});
  const print=button('নিশ্চিতকরণ রসিদ প্রিন্ট / PDF','Print confirmation receipt / PDF',async()=>{if(!loaded||!loadedKey||key.value.trim()!==loadedKey)throw Error('Reload first.');const w=window.open('','_blank');if(!w)throw Error('Allow popups to print.');try{const k=loadedKey,r=await cloud.readReceipt(k);check();if(!r||key.value.trim()!==k)throw Error('Current receipt unavailable.');const m=await import('./v37-receipt-print.mjs');check();m.renderConfirmationPrint(w,r,k,T);}catch(e){w.close();throw e;}});
  key.addEventListener('input',()=>{loaded=null;current=null;loadedKey='';display.replaceChildren();refresh();});
