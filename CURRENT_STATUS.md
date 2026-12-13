@@ -1,4 +1,6 @@
-# Latest development status: V37 Dev5
+# Latest development status: V37 Dev6
+
+Dev6 adds isolated central draft management and revocable manager permissions. Not production-ready. See START_HERE_V37_DEV6.md and QA_V37_DEV6.md. Dev5 notes below retained as history.
 
 Personal cloud snapshot test implementation added; not release-ready. See START_HERE_V37_DEV5.md, QA_V37_DEV5.md and V37_SCOPE_STATUS.md. No production change.
 

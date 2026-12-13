@@ -562,6 +562,36 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // V37 Dev6: isolated central draft catalogue. No public publication in this build.
+    function v37ManagerPath(uid) { return /databases/$(database)/documents/v37LibraryManagers/$(uid); }
+    function v37Manager() { return admin() || (signed() && exists(accountPath()) && exists(v37ManagerPath(request.auth.uid)) && get(v37ManagerPath(request.auth.uid)).data.active == true); }
+    function v37LibraryUnlocked() { return !v34State().get('allLocked',false); }
+    match /v37LibraryManagers/{uid} {
+      allow get: if admin() || (self(uid) && exists(accountPath()));
+      allow list: if admin();
+      allow create, update: if admin() && v37LibraryUnlocked()
+        && exists(/databases/$(database)/documents/accounts/$(uid))
+        && request.resource.data.keys().hasOnly(['active','updatedAt','updatedBy'])
+        && request.resource.data.keys().size()==3 && request.resource.data.active is bool
+        && request.resource.data.updatedAt==request.time && request.resource.data.updatedBy==request.auth.uid;
+      allow delete: if false;
+    }
+    function v37Draft(d) {
+      return d.keys().hasOnly(['kind','title','author','category','details','status','revision','updatedBy','updatedAt'])
+        && d.keys().size()==9 && d.kind in ['book','syllabus'] && d.status in ['draft','archived']
+        && d.title is string && d.title.size()>0 && d.title.size()<=240
+        && d.author is string && d.author.size()<=240 && d.category is string && d.category.size()<=120
+        && d.details is string && d.details.size()<=8000
+        && d.revision is int && d.revision>=1 && d.updatedBy==request.auth.uid && d.updatedAt==request.time;
+    }
+    match /v37LibraryDrafts/{id} {
+      allow get, list: if v37Manager();
+      allow create: if v37Manager() && v37LibraryUnlocked() && v37Draft(request.resource.data) && request.resource.data.revision==1;
+      allow update: if v37Manager() && v37LibraryUnlocked() && v37Draft(request.resource.data)
+        && request.resource.data.kind==resource.data.kind && request.resource.data.revision==resource.data.revision+1;
+      allow delete: if false;
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }
