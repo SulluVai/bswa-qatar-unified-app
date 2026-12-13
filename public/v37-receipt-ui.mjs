@@ -23,6 +23,6 @@ export function mountReceiptConfirmation(panel,{T,valid,txid=null}){
  const print=button('নিশ্চিতকরণ রসিদ প্রিন্ট / PDF','Print confirmation receipt / PDF',async()=>{if(!loaded||!loadedKey||key.value.trim()!==loadedKey)throw Error('Reload first.');const w=window.open('','_blank');if(!w)throw Error('Allow popups to print.');try{const k=loadedKey,r=await cloud.readReceipt(k);check();if(!r||key.value.trim()!==k)throw Error('Current receipt unavailable.');const m=await import('./v37-receipt-print.mjs');check();m.renderConfirmationPrint(w,r,k,T);}catch(e){w.close();throw e;}});
  key.addEventListener('input',()=>{loaded=null;current=null;loadedKey='';display.replaceChildren();refresh();});
  // Printing remains a manual receipt plus separately displayed authenticated acknowledgement; no certified PDF signature claimed.
- el('p',T('নিশ্চিতকরণ রসিদ A5 বা A4-এ প্রিন্ট করা যায়। আগের PNG রসিদ আলাদা থাকে।','Print the current confirmation receipt in A5 or A4. The original PNG receipt remains separate.'));
+ el('p',T('নিশ্চিতকরণ রসিদ A5 বা A4-এ প্রিন্ট, PNG/PDF ডাউনলোড ও সমর্থিত ডিভাইসে PDF শেয়ার করা যায়। আগের PNG রসিদ আলাদা থাকে।','Print or download the current confirmation receipt in A5 or A4, and share PDF where supported. The original PNG receipt remains separate.'));
  refresh();
 }

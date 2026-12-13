@@ -596,7 +596,7 @@ service cloud.firestore {
     function v37SupportAccount() { return signed() && exists(accountPath()); }
     function v37SupportTicket(d) {
       return d.keys().hasOnly(['ownerUid','type','subject','body','status','reply','reviewedBy','revision','createdAt','updatedAt'])
-        && d.keys().size()==10 && d.ownerUid is string && d.type in ['support','problem','suggestion']
+        && d.keys().size()==10 && d.ownerUid is string && d.type in ['support','problem','suggestion','book_request']
         && d.subject is string && d.subject.size()>0 && d.subject.size()<=160
         && d.body is string && d.body.size()>0 && d.body.size()<=4000
         && d.status in ['open','in_review','resolved','closed']

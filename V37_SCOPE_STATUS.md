@@ -1,4 +1,4 @@
-# V37 scope and completion status — Development 12 (release preparation)
+# V37 scope and completion status — Development 14 (release preparation)
 
 All 11 roadmap items remain the target. This is a **partial implementation**, not approval of reduced final scope. No production release.
 
@@ -35,3 +35,6 @@ User Dev10 logs: all 13 core/source checks and eight emulator suites passed; pri
 
 ## Dev12 update
 Dev11 source and combined emulator tests passed in user logs. Dev12 adds derived support notifications to the shared inbox: owner status updates and admin pending requests, account-bound in-memory read markers, privacy-safe generic labels, refresh on sign-in/inbox/focus and every two minutes while visible. No new Firestore rules or data collections. No cross-device read markers, external push, receipt notifications, or cloud book-request notifications. Browser test uses synthetic data and mocked transport. All remaining Dev11 blockers apply except the implemented support inbox portion. Not RC1.
+
+## Dev14 combined update (partial)
+Dev12 tests passed in user logs. Dev14 adds owner-private cloud book requests through existing support review (admin, not Library Manager), request notifications through the existing session-only inbox, searchable published book/syllabus metadata with exact-match local preview, prepared confirmation receipt PNG/PDF and unified image print, PDF sharing where supported, and corrected SVG logo. Original private files remain local. The remaining blockers in QA_V37_DEV14.md are still open, including structured syllabus publication, full reader, original receipt parity, administrative restore, global record search and comprehensive acceptance. Actual extended security suite is pending. Not RC1.

@@ -1,4 +1,4 @@
-export const SUPPORT_TYPES=['support','problem','suggestion'];
+export const SUPPORT_TYPES=['support','problem','suggestion','book_request'];
 export const SUPPORT_STATES=['open','in_review','resolved','closed'];
 export const HELP_CATEGORIES=['getting-started','personal','unit','library','account','backup','troubleshooting'];
 export const HELP_STATES=['draft','published','archived'];

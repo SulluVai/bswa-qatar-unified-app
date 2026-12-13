@@ -75,7 +75,7 @@ with sync_playwright() as pw:
  page.evaluate('__changeRemote(25)');page.evaluate('window.__autoTick()');assert page.evaluate("()=>document.getElementById('v37LibraryFrame').contentWindow.BSWA37LibraryFrame.getPrefs().font")==25
  page.evaluate("()=>{__changeRemote(29);document.getElementById('v37LibraryFrame').contentWindow.BSWA37LibraryFrame.setPrefs({font:27})}");page.evaluate('window.__autoTick()');d.get_by_text('Stopped: Both devices changed.',exact=False).wait_for();assert page.evaluate('__getRemote().data.fontSize')==29;assert page.evaluate("()=>document.getElementById('v37LibraryFrame').contentWindow.BSWA37LibraryFrame.getPrefs().font")==27
  d.locator('[data-close]').click()
- page.locator('#hubV4MenuBtn').click();page.locator('#v37LibSubnav [data-library-page=catalog]').click();f.get_by_role('button',name='প্রকাশিত তালিকা লোড করুন').click();f.get_by_text('Synthetic published metadata',exact=False).wait_for()
+ page.locator('#hubV4MenuBtn').click();page.locator('#v37LibSubnav [data-library-page=catalog]').click();f.get_by_role('button',name='প্রকাশিত তালিকা লোড করুন').click();f.get_by_text('Synthetic published metadata',exact=False).wait_for();f.get_by_role('searchbox',name='শিরোনাম বা লেখক খুঁজুন').fill('no-match-zz');f.get_by_text('কোনো প্রকাশিত মেটাডেটা নেই',exact=True).wait_for();f.get_by_role('searchbox',name='শিরোনাম বা লেখক খুঁজুন').fill('Synthetic');f.get_by_text('Synthetic published metadata',exact=True).wait_for()
  print('PASS Dev10 opt-in sync push, pull, divergent conflict stop and published metadata display with mocked transports')
  print('PASS Dev5 manual upload/restore UI with mocked cloud transport and actual state validator')
 
