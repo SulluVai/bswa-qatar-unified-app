@@ -1,3 +1,7 @@
+# V37 Dev5 update
+
+Explicit per-account personal library snapshot save/restore for local-emulator testing only. See CHANGELOG_V37_DEV5.md. Existing V36 production unchanged.
+
 # V37 Dev4 — development only
 
 - Unit Monthly Plan: compact responsive section/target cards, labeled mobile programme cards with the existing input paths and existing Add to programmes behavior; preserve original plan data and PDF template. Disable programme actions for read-only and consolidated views.

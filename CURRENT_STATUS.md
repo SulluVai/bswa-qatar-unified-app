@@ -1,3 +1,7 @@
+# Latest development status: V37 Dev5
+
+Personal cloud snapshot test implementation added; not release-ready. See START_HERE_V37_DEV5.md, QA_V37_DEV5.md and V37_SCOPE_STATUS.md. No production change.
+
 # Current status
 
 V36 v36.0.0 is the user-reported stable production baseline. V37 Dev4 is a partial LOCAL-TESTING-ONLY build. Responsive Unit Plan and Personal navigation, new help guides and native page stacking corrections added. No live repo or Firebase access, no production writes or deployment. See START_HERE_V37_DEV4.md, V37_SCOPE_STATUS.md, QA_V37_DEV4.md. Private book data remains local only.

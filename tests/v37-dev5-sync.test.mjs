@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';
+import {cleanPersonalLibrary,encodePersonalLibrary,decodePersonalLibrary,nextLibraryRevision} from '../public/v37-library-sync-core.mjs';
+const data={readingTheme:'cream',fontSize:21,lineHeight:1.9,readingWidth:720,favorites:['charitra','iman','charitra'],bookmarks:{charitra:[{id:'123',anchor:'p0',position:.4,date:123456,label:'নমুনা'}]},readProgress:{charitra:{percent:.3,updated:123456}},syllabusDone:{'sathi|sathi-i1':true}};
+const result=cleanPersonalLibrary(data);assert.deepEqual(result.favorites,['charitra','iman']);assert.deepEqual(decodePersonalLibrary(encodePersonalLibrary(data)),result);assert.equal(nextLibraryRevision(0,0),1);assert.equal(nextLibraryRevision(2,2),3);assert.throws(()=>nextLibraryRevision(1,2),/revision changed/);assert.throws(()=>nextLibraryRevision(-1,-1));
+for(const bad of [{...data,content:'full book'},{...data,readingTheme:'bad'},{...data,fontSize:900},{...data,favorites:['__proto__']},{...data,readProgress:{iman:{percent:4,updated:1}}},{...data,syllabusDone:{bad:true}},{...data,bookmarks:{iman:[{id:'123',anchor:'p0',date:1,position:.1,label:'x'.repeat(201)}]}}])assert.throws(()=>cleanPersonalLibrary(bad));
+const extra=structuredClone(data);extra.bookmarks.charitra[0].content='must not upload';assert(!encodePersonalLibrary(extra).includes('must not upload'));
+const tooBig=structuredClone(data);tooBig.bookmarks.charitra=Array.from({length:500},(_,i)=>({id:String(i),anchor:'p0',date:1,position:.1,label:'আ'.repeat(200)}));assert.throws(()=>encodePersonalLibrary(tooBig),/size limit/);assert.throws(()=>decodePersonalLibrary('invalid JSON'));
+console.log('PASS Dev5 personal state allowlist, roundtrip, validation, UTF-8 size bounds, revision conflict guard');

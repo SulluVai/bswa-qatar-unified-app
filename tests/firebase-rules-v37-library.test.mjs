@@ -1,0 +1,13 @@
+/* Run only against synthetic, isolated demo Firestore. */
+import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
+import {doc,collection,getDoc,getDocs,setDoc,deleteDoc,serverTimestamp,Timestamp} from 'firebase/firestore';
+import {readFileSync} from 'node:fs';
+if(!/^(127\.0\.0\.1|localhost):\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST||''))throw Error('Local demo emulator required.');
+const env=await initializeTestEnvironment({projectId:'demo-bswa-v33',firestore:{rules:readFileSync(new URL('../firestore.rules',import.meta.url),'utf8')}});
+const db=u=>u?env.authenticatedContext(u).firestore():env.unauthenticatedContext().firestore();const ref=(d,u='reader')=>doc(d,'v37LibraryPersonal',u);const state=(r=1)=>({schema:1,revision:r,payload:'{}',updatedAt:serverTimestamp()});
+try{await env.clearFirestore();await env.withSecurityRulesDisabled(async ctx=>{for(const [uid,role] of [['reader','editor'],['other','viewer'],['admin','admin']])await setDoc(doc(ctx.firestore(),'accounts',uid),{uid,role});});
+const reader=db('reader'),other=db('other'),admin=db('admin'),guest=db(),unknown=db('unknown');
+await assertFails(setDoc(ref(guest),state()));await assertFails(setDoc(ref(unknown,'unknown'),state()));await assertFails(setDoc(ref(other),state()));await assertFails(setDoc(ref(reader),state(2)));await assertFails(setDoc(ref(reader),{...state(),updatedAt:Timestamp.fromMillis(0)}));await assertFails(setDoc(ref(reader),{...state(),extra:true}));await assertFails(setDoc(ref(reader),{...state(),payload:'x'.repeat(120001)}));await assertSucceeds(setDoc(ref(reader),state()));
+await assertSucceeds(getDoc(ref(reader)));await assertFails(getDoc(ref(guest)));await assertFails(getDoc(ref(other)));await assertFails(getDoc(ref(admin)));await assertFails(getDocs(collection(admin,'v37LibraryPersonal')));await assertFails(getDocs(collection(reader,'v37LibraryPersonal')));await assertFails(setDoc(ref(admin),state(2)));await assertFails(setDoc(ref(reader),state()));await assertFails(setDoc(ref(reader),state(3)));await assertSucceeds(setDoc(ref(reader),state(2)));await assertSucceeds(setDoc(ref(other,'other'),state()));await assertFails(deleteDoc(ref(reader)));
+await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'configuration','v34Maintenance'),{allLocked:true}));await assertFails(setDoc(ref(reader),state(3)));await assertFails(setDoc(ref(admin,'admin'),state()));console.log('PASS Dev5 library owner-only access, no list/admin override, schema/size/time/revision guards and maintenance lock');
+}finally{await env.cleanup();}

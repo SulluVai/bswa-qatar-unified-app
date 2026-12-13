@@ -541,6 +541,27 @@ service cloud.firestore {
         && request.resource.data.active==false && request.resource.data.revokedAt==request.time && request.resource.data.revokedBy==request.auth.uid;
       allow delete: if false;
     }
+    // V37 Dev5 personal reading state: no administrative or cross-user reads.
+    // Payload is opaque, size-bounded private state; the client validates the
+    // personal-only schema. No authorization decisions ever use this payload.
+    function v37LibraryOwner(uid) { return self(uid) && exists(accountPath()); }
+    function v37LibraryState(d) {
+      return d.keys().hasAll(['schema','revision','payload','updatedAt'])
+        && d.keys().hasOnly(['schema','revision','payload','updatedAt'])
+        && d.schema == 1 && d.revision is int && d.revision >= 1
+        && d.payload is string && d.payload.size() <= 120000
+        && d.updatedAt == request.time;
+    }
+    match /v37LibraryPersonal/{uid} {
+      allow get: if v37LibraryOwner(uid);
+      allow list: if false;
+      allow create: if v37LibraryOwner(uid) && !v34State().get('allLocked',false)
+        && v37LibraryState(request.resource.data) && request.resource.data.revision == 1;
+      allow update: if v37LibraryOwner(uid) && !v34State().get('allLocked',false)
+        && v37LibraryState(request.resource.data) && request.resource.data.revision == resource.data.revision + 1;
+      allow delete: if false;
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }
