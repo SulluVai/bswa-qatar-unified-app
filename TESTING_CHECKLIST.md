@@ -13,3 +13,6 @@ Mark only after actual verification. Use demo emulator and synthetic data first.
 - [ ] Help center guest and registered, bilingual search, accessible guide categories, contextual help. No restricted admin instructions exposed. Review actual content and screenshots; do not claim unimplemented support workflows work.
 - [ ] Existing V35 finance exemption/approvals, receipt numbering, history, reports, member linking, backup/restore, maintenance mode and cross-device behavior remain intact. Do not test destructive operations in live data.
 - [ ] Fresh backup, reviewed GitHub PR, user acceptance, deployed production rules/hosting, real-device smoke tests. Release tag only after successful deployment verification.
+
+## V37 Dev 1 testing
+Run START_HERE_V37.md steps; see QA_V37_DEV1.md and V37_SCOPE_STATUS.md. The production gate is NOT satisfied.

@@ -12,3 +12,6 @@
 | V36-10 | Sidebar Help Center, bilingual searchable guide topics, contextual help, permission-aware display | Context help opens module topic; real screenshot tutorials and exhaustive instructions not complete; official support contact, feedback submission and admin article publishing pending separate specification |
 
 V36-06 and V36-07 deferred to V37. No new full unit monthly plan or full personal navigation redesign. No live data migration, finance reset, authentication change or deployment performed.
+
+## V37 Development 1
+See CHANGELOG_V37_DEV1.md. V36 remains live.

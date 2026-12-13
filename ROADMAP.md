@@ -8,3 +8,6 @@ Approved references 01–05, 08–10. See CHANGELOG_V36.md and QA_V36.md for act
 - Former V36-07: Personal Reporting responsive header and navigation redesign, beyond the already approved shared top bar, date strip and sidebar shortcuts.
 
 Do not implement these in V36. Confirm detailed V37 scope before coding. Pending specification: support/feedback contact and workflow, administrator-managed help articles. Prior optional items (previous-month plan copy, comment notification, audit export and historical audit details) are not automatically approved. Complete the V36 release gates independently of V37.
+
+## V37 Dev 1
+Partial implementation; detailed status in V37_SCOPE_STATUS.md. No release or deployment.

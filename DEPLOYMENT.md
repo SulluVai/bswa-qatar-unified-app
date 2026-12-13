@@ -7,3 +7,6 @@ firebase.cmd deploy --project bswa-a739f --only firestore:rules,hosting
 ```
 
 Review rule compilation/release and hosting output; smoke-test live with authorized accounts, including member identity verification and reports. No database restore or reset is required. Preserve V35 tag and archive. A hosting rollback alone does not revert rules/data; a blind rules rollback would reallow old approval schema and must not be done after V36 writes without a reviewed recovery plan. If production fails, stop changes, use authorized maintenance as necessary and assess before reverting. Keep backups and secrets off GitHub. Release v36.0.0 after acceptance only.
+
+## V37 Dev 1 deployment gate
+Do not deploy this partial development package. Retain V36 production. See START_HERE_V37.md and V37_SCOPE_STATUS.md.

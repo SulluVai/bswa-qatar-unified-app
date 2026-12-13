@@ -1,0 +1,6 @@
+const fs=require('fs'),path=require('path'),assert=require('assert'),vm=require('vm');
+const root=path.resolve(__dirname,'..');const read=p=>fs.readFileSync(path.join(root,p));const index=read('public/index.html').toString();const m=index.match(/const MODULES=\{monthly:'([^']*)',unit:'([^']*)'\};/);assert(m,'embedded modules missing');
+assert(Buffer.from(m[1],'base64').equals(read('developer/BSWA_Personal_Report_Module_Source_V33.html')));assert(Buffer.from(m[2],'base64').equals(read('developer/BSWA_Unit_Module_Source_V33.html')));
+const search=require('../public/v37-search.js');assert(search.match('আব্দুর রহমান','abdur rahman'));assert(search.match('ঈমানের হাকীকত','eeman'));assert(search.match('১২৩','123'));assert(!search.match('মাসিক বৈঠক','xyzzy'));assert(search.match('Rahman','Rahmn'));
+const preview=read('public/v37-library-preview.js').toString();for(const [hostname,query] of [['bswa-a739f.web.app','?emulator=1'],['localhost',''],['example.test','?emulator=1']])vm.runInNewContext(preview,{location:{hostname,search:query},URLSearchParams});
+assert(!preview.includes('data:audio'));assert(!preview.includes('data:image'));console.log('PASS V37 source parity, shared search checks and local-only preview gate');

@@ -1,3 +1,3 @@
 # Current status
 
-V35 is the reported production baseline. V36 RC1 source candidate built; no remote upload, merge, deployment or production data change performed. Local syntax/core/browser tests passed as described in QA_V36.md. New Firebase security suite and functional acceptance pending. Former V36-06/07 are queued for V37. See ROADMAP.md.
+V36 v36.0.0 is the user-reported stable production baseline. V37 Development 1 is a partial, local-testing-only build from supplied V36 RC1 ZIP. No live GitHub inspection, upload, merge, deployment or data changes. See START_HERE_V37.md, V37_SCOPE_STATUS.md and QA_V37_DEV1.md. Do not deploy this package. All planned scope not yet complete. Existing V36 security rules retained; run the V36 security runner locally.
