@@ -1,3 +1,7 @@
+# Latest development status: V37 Dev8
+
+Programme and finance report extension for local testing only. Dev7 user-supplied security logs passed. Dev8 unchanged Firestore rules, source and focused browser tests passed; full acceptance and remaining roadmap pending. V36 remains live. See START_HERE_V37_DEV8.md, QA_V37_DEV8.md and V37_SCOPE_STATUS.md.
+
 # Latest development status: V37 Dev7
 
 Support requests and bilingual article administration added for emulator testing only. Actual security tests and remaining roadmap requirements are release gates. See START_HERE_V37_DEV7.md and QA_V37_DEV7.md.
