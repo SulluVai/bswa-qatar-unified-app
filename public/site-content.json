@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "",
+  "aboutUs": {
+    "bn": "",
+    "en": ""
+  },
+  "social": {
+    "facebook": "https://www.facebook.com/bswa.qa",
+    "instagram": "https://www.instagram.com/bswa.qa",
+    "youtube": "",
+    "tiktok": "",
+    "whatsapp": "",
+    "linkedin": "",
+    "x": "",
+    "facebookEmbed": false
+  },
+  "news": [],
+  "events": [],
+  "posts": [],
+  "apps": [
+    {
+      "id": "monthly",
+      "titleBn": "ব্যক্তিগত মাসিক রিপোর্ট",
+      "titleEn": "Personal Monthly Report",
+      "descBn": "দৈনিক এন্ট্রি, মাসিক পরিকল্পনা, অর্জনের তুলনা এবং PDF রিপোর্ট — সব এক জায়গায়।",
+      "descEn": "Daily entries, monthly plans, progress tracking and printable reports in one place.",
+      "url": "#app=monthly",
+      "status": "live",
+      "icon": "report"
+    },
+    {
+      "id": "unit",
+      "titleBn": "ইউনিট ব্যবস্থাপনা",
+      "titleEn": "Unit Management",
+      "descBn": "শাখা, জনশক্তি, কমিটি, প্রোগ্রাম, এয়ানত ও সাংগঠনিক প্রতিবেদন পরিচালনা।",
+      "descEn": "Manage units, people, committees, programmes, finances and organizational reports.",
+      "url": "#app=unit",
+      "status": "live",
+      "icon": "unit"
+    },
+    {
+      "id": "library",
+      "titleBn": "ডিজিটাল পাঠাগার",
+      "titleEn": "Digital Library",
+      "descBn": "বইয়ের ক্যাটালগ, রিডিং লিস্ট ও বই ইস্যুর জন্য পরিকল্পিত ভবিষ্যৎ অ্যাপ।",
+      "descEn": "Planned application for book catalogues, reading lists and library management.",
+      "url": "",
+      "status": "planned",
+      "icon": "library"
+    }
+  ]
+}
