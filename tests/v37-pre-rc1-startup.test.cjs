@@ -12,6 +12,6 @@ for(const [file,module] of [['Personal_Report','monthly'],['Unit','unit']]){
  hooks.click(event({closest:q=>q.includes('#logoutBtn')?{}:null}));context.window.BSWAShared.logout();hooks.error({message:'synthetic error'});
  assert.deepEqual(calls.slice(1),[['auth','login'],['auth','register'],['logout'],['logout'],['error',module,'synthetic error']]);assert.equal(prevented,3);assert.equal(stopped,3);
 }
-assert(/bswa-qatar-v37-dev16-shell-[345]/.test(read('public/sw.js')));
+assert(/bswa-qatar-v37-dev16-shell-[3456]/.test(read('public/sw.js')));
 const deploy=spawnSync(process.execPath,[path.join(root,'tools/block-v37-development-deploy.cjs')],{encoding:'utf8'});assert.equal(deploy.status,1);assert(deploy.stderr.includes('Production deployment blocked'));
 console.log('PASS pre-RC1 default content parity, parent authentication adapter mocks, cache version and deployment rejection');

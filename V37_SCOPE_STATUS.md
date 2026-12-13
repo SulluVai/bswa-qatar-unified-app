@@ -1,3 +1,5 @@
+> Current build: **V37 Pre-RC1 Library/Help — partial local test only, NOT RC1.** Structured syllabus drafts, Access Manager role controls, support queue filters and hub version labels added. See START_HERE_V37_PRE_RC1_LIBRARY_HELP.md. Existing release gates retained.
+
 > Current build: **V37 Pre-RC1 Finance/Admin checkpoint — partial local test only, NOT RC1.** See START_HERE_V37_PRE_RC1_FINANCE_ADMIN.md. Receipt inbox and read-only restore preflight added; remaining scope and production guard retained.
 
 > V37 pre-RC1 startup checkpoint: see PRE_RC1_CHECKPOINT.md. Startup source fixes and isolated regression checks completed; outstanding scope remains. NOT RC1.

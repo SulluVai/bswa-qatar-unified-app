@@ -2,12 +2,12 @@
 
 <html data-theme="light" lang="bn">
 <head>
-<meta name="bswa-app-release" content="V34"/>
+<meta name="bswa-app-release" content="V37 Pre-RC1 Library/Help"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="#103950" name="theme-color"/>
 <meta content="BSWA Qatar digital portal — apps, updates, events and social media." name="description"/>
-<title>BSWA Qatar · Unified App V34 | Digital Home</title>
+<title>BSWA Qatar · Unified App V37 Pre-RC1 | Digital Home</title>
 <style>
 
 :root{--ink:#123647;--muted:#657f88;--navy:#0b3652;--navy2:#0e4c65;--teal:#128c8b;--lime:#c5e68e;--bg:#f4f7f7;--surface:#fff;--soft:#eaf5f3;--line:#dce8e7;--shadow:0 16px 55px #153d4812;--radius:22px;--focus:#2d9aca;color-scheme:light}
@@ -805,6 +805,7 @@ routeHash();
         <button data-acl-new-member type="button" class="mini-btn" style="padding:10px">${T('তৈরি ও সংযোগ','Create & link')}</button></div>
         ${a.personId?`<button type="button" class="mini-btn" data-v36-verify style="margin-top:8px">${T('অনুমোদনের সদস্য পরিচয় যাচাই','Verify member identity for approvals')}</button>`:''}<small style="display:block;margin-top:5px">${T('সংযোগে সদস্যের মূল রেকর্ড মুছে যাবে না বা একীভূত হবে না।','Linking does not overwrite or delete membership records.')}</small>
        </div>`}
+       ${!admin&&!guest&&window.BSWA_USE_EMULATORS&&['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('emulator')==='1'?`<div style="border-top:1px solid var(--line);padding:12px 0"><strong>${T('লাইব্রেরি ম্যানেজার','Library Manager')}</strong><p>${T('শুধু কেন্দ্রীয় খসড়া ব্যবস্থাপনা। প্রকাশনা বা অন্যান্য অ্যাপের অনুমতি নয়।','Central drafts only. No publication or other app permissions.')}</p><button type="button" class="mini-btn" data-acl-library="check">${T('অনুমতি দেখুন','Check permission')}</button> <button type="button" class="mini-btn" data-acl-library="grant">${T('অনুমতি দিন','Grant')}</button> <button type="button" class="mini-btn" data-acl-library="revoke">${T('প্রত্যাহার','Revoke')}</button><p data-acl-library-info role="status"></p></div>`:''}
        <div style="display:flex;justify-content:flex-end;gap:7px"><button data-acl-save type="button" class="mini-btn" style="padding:9px 18px;font-weight:750" ${admin?'disabled':''}>${T('অ্যাক্সেস সংরক্ষণ','Save permissions')}</button>${admin?`<small>${T('Admin-এর সব অনুমতি আছে','Admin has full access')}</small>`:''}</div></fieldset>`;
     }).join('');
   }
@@ -822,6 +823,8 @@ routeHash();
   });
   dialog.addEventListener('click',async e=>{
     const row=e.target.closest('[data-acl-account]');if(!row)return;const id=row.dataset.aclAccount;
+    const libraryAction=e.target.closest('[data-acl-library]');
+    if(libraryAction){const owner=H.current()?.uid;const valid=()=>dialog.open&&row.isConnected&&chosenAccount===id&&H.current()?.role==='admin'&&H.current()?.uid===owner&&window.BSWACloud?.getUser?.()===owner;const output=row.querySelector('[data-acl-library-info]');const buttons=[...row.querySelectorAll('[data-acl-library]')];if(!valid())return;buttons.forEach(b=>b.disabled=true);try{const lib=await import('./v37-library-admin.mjs');if(!valid())return;const action=libraryAction.dataset.aclLibrary;if(action==='grant'||action==='revoke'){if(!confirm(T('নির্বাচিত অ্যাকাউন্টের লাইব্রেরি অনুমতি পরিবর্তন করবেন?','Change Library Manager permission for the selected account?'))||!valid())return;await lib.setLibraryManager(id,action==='grant');}if(!valid())return;const active=await lib.getLibraryManager(id);if(valid())output.textContent=active?T('অনুমতি সক্রিয়','Manager active'):T('অনুমতি নেই','Manager inactive');}catch(error){if(valid())output.textContent=error.message;}finally{buttons.forEach(b=>b.disabled=false);}return;}
     if(e.target.closest('[data-acl-save]')){
       try{
         const per=Object.fromEntries([...row.querySelectorAll('[data-acl-unitmode]')].map(e=>[e.dataset.aclUnitmode,e.value]));
@@ -1199,7 +1202,7 @@ case 'sync':p('অবস্থা দেখতে বিদ্যমান স�
 case 'backup':if(allowed('monthly')){a('ব্যক্তিগত রিপোর্ট ব্যাকআপ','Personal report backup',()=>specialist('monthly','exportJson'));a('ব্যক্তিগত রিপোর্ট রিস্টোর','Restore personal report',()=>specialist('monthly','importJsonBtn'))}if(allowed('unit'))a('অনুমোদিত ইউনিট ব্যাকআপ ও ইমপোর্ট','Authorized unit backup & import',()=>specialist('unit'));if(admin())a('অপারেশনাল ব্যাকআপ ও রিস্টোর','Operational backup & restore',()=>click('v13BackupLauncher'));break;
 case 'admin':if(admin()){a('ব্যবহারকারী ও অ্যাক্সেস','User & access management',()=>click('bswaAclLauncher'));a('ওয়েবসাইট ব্যবস্থাপনা / রক্ষণাবেক্ষণ','Website management / maintenance',()=>click('v32MaintenanceOpen'));a('সিস্টেম ব্যবস্থাপনা ও লক','System management & locks',()=>{close();if(window.BSWA34Maintenance?.open)window.BSWA34Maintenance.open();else $('v34SystemManagement')?.click()});a('কনটেন্ট স্টুডিও','Content Studio',()=>{close();document.querySelector('[data-v6-admin="home"]')?.click()});a('রিপোর্ট লেআউট সম্পাদনা','Report layout editor',()=>{close();document.querySelector('[data-v6-admin="monthly"]')?.click()});a('ইউনিট লেআউট সম্পাদনা','Unit layout editor',()=>{close();document.querySelector('[data-v6-admin="unit"]')?.click()});a('অন্য ব্যবহারকারীর তথ্যের স্কোপ','Administrator data scope',()=>{close();$('hubSettingsButton').click();originalAdmin.style.display='';originalAdmin.scrollIntoView({block:'center'})});if(v37HelpLocal()){const uid=who()?.uid;const valid=()=>master.open&&panel.isConnected&&currentCat==='admin'&&admin()&&who()?.uid===uid;import('./v37-help-ui.mjs').then(m=>{if(valid()){m.mountHelpAdmin(panel,{T,valid});m.mountSupportAdmin(panel,{T,valid})}}).catch(e=>console.warn('Dev7 help administration',e))}}break;
 case 'history':if(admin())a('কার্যক্রমের ইতিহাস','Activity History',()=>click('v35AccountHistory'));break;
-case 'about':p('BSWA Qatar Unified App · V37 Dev 16','BSWA Qatar Unified App · V37 Dev 16');a('সহায়তা কেন্দ্র','Help Center',()=>openHelp(''));break;
+case 'about':p('BSWA Qatar Unified App · V37 Pre-RC1 (Library/Help)','BSWA Qatar Unified App · V37 Pre-RC1 (Library/Help)');a('সহায়তা কেন্দ্র','Help Center',()=>openHelp(''));break;
 }}
 function openMaster(cat='general',detail=false){close();if(originalAdmin)originalAdmin.style.display='none';currentCat=cat;masterDraw(detail);v37ShowPage(master)}
 // Guides describe actual application controls. Administrative topics are permission-filtered.

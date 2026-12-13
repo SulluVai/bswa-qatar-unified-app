@@ -1,0 +1,22 @@
+# V37 Pre-RC1 Library/Help checkpoint — LOCAL TEST ONLY
+Baseline: Finance/Admin checkpoint, whose 22 grouped checks and emulator startup passed in user log. V36 remains the compatibility baseline. This is partial, not RC1; the production guard and all earlier release gates remain active.
+
+## Delivered
+- Central Library Management: optional structured syllabus drafts, stored as a versioned JSON representation inside the existing 8,000-character metadata-only draft details field. Enter `# Section name` followed by `- Study item` on each line. Supports 20 sections, 50 items per section, 150 overall, subject to total serialized length. Existing free-text drafts are preserved unless explicitly edited/converted. The toggle does not discard existing text. The existing revision checks and manager permissions govern writes. These drafts do not publish a structured syllabus to readers. No book text, covers or media added. Publication rights confirmation resets on selecting/reloading a draft. Existing metadata-only publication remains separate.
+- Access & Membership Manager: administrator-only local-emulator controls for the selected non-admin registered account to check, grant or revoke the independent Library Manager role. Uses the existing cloud functions and rules; unit and Personal Report access unchanged. Rechecks the active account and selected row before applying a change. Administrator implicit access and guest exclusions retained. No new privileges or collections.
+- Help Center: administrator support queue can filter loaded authorized requests by status, type and subject (case/Unicode normalized), with matching counts. Search does not scan private response or body text. Current selection is retained if outside the filter to avoid losing an in-progress response. Existing support permissions, reply workflow, and article publishing unchanged.
+- Hub HTML metadata, title, and About label now identify V37 Pre-RC1, and the shell cache version advances to 6. Inherited tests' explicit version-marker allowlists updated accordingly. No production version or deployment approval implied.
+
+## Verification
+`node tests/run-v37-pre-rc1-library-help-core-tests.cjs`: all 23 grouped checks passed including inherited 22 and new synthetic syllabus/queue tests and source integration assertions. All 13 inline executable hub scripts pass Node syntax checks; changed JS modules syntax checked. Firestore rules and configuration unchanged. Actual browser integration, cloud roundtrip and manager grant/revocation from Access Manager NOT verified here. Original content integrity checks inherited and passed. No production deployment.
+
+## Local acceptance
+1. Stop the emulator, extract the private ZIP into the existing development/v37 repository (preserve .git and dependencies). Never commit private/ or public/v37-local-library.html.
+2. Run core command above; then `firebase.cmd emulators:start --config firebase.local.json --project demo-bswa-v33 --only auth,firestore,hosting`. Open http://localhost:5000/?emulator=1 and hard refresh.
+3. With synthetic admin and registered test accounts: open Access Manager; choose non-admin account; check/grant/revoke Library Manager permission; confirm the chosen manager can open central drafts but cannot publish or manage other roles. Verify revoked writes fail and other app permissions are unaffected.
+4. In Advanced Settings > Library, create a syllabus draft with structured toggle on and test lines. Save/reload; check exact section order and text; test malformed/oversized draft rejection, legacy free text preservation, revision conflict, and manager revocation. Do not enter actual book content. Ensure publication remains metadata-only, no structured details publicly visible, rights checkbox resets on changing drafts.
+5. In Advanced Settings > Administration, load synthetic support requests and check state/type/subject filters, current-selection retention, reply and status save, and unauthorized access denial.
+6. Verify V37 Pre-RC1 label, desktop/mobile layouts and V36 compatibility. Keep V36 live.
+
+## Still open
+Reader-visible structured cloud syllabus/publication (requires separate server schema and authorization), verified rights, secure content delivery, two-device sync, actual browser acceptance, help category management/history/attachments, protected restoration, historical finance evidence, receipt and PDF acceptance, final regression and production release. Group B is not complete. Do not remove guard, merge into main or deploy.
