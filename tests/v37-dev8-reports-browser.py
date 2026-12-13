@@ -40,7 +40,7 @@ with sync_playwright() as pw:
  f.evaluate('__v37Dev8.seed()');single=call("single('individual','prg')");assert 'Sample Guest' in single and 'Sample note' in single
  sheet=call("single('attendance','prg')");assert 'Sample Attendee' in sheet and 'absence is not inferred' in sheet and 'Sample Guest' not in sheet
  detail=call("printProgram('list',{guests:true})");assert 'Sample Guest' in detail and 'Completed' in detail;assert 'Sample Guest' not in call("printProgram('list')");assert 'Synthetic 0</td>' in call("printFinance('collection',{status:'paid'})") and 'Synthetic 1</td>' not in call("printFinance('collection',{status:'paid'})")
- call('menuFinance()');f.locator('#v37FinanceFormat').select_option('individual');assert f.locator('#v38FinancePerson').is_visible();f.locator('#v37PrintOptions [data-cancel]').click()
+ call('menuFinance()');f.locator('#v37FinanceFormat').select_option('individual');assert f.locator('#v38FinancePerson').is_visible();f.get_by_text('Direct PDF unavailable. Use browser print.',exact=True).wait_for(timeout=5000);assert f.locator('#v37PrintOptions [data-print]').is_enabled();f.locator('#v37PrintOptions [data-cancel]').click();print('PASS invalid base URL falls back to browser print without an uncaught exception',flush=True)
  call('menuProgram()');f.locator('#v37ProgramFormat').select_option('attendance');assert f.locator('#v37ProgramOne').is_visible();f.locator('#v37PrintOptions [data-cancel]').click()
  print('PASS Dev8 actual module reports, 35-person monthly list, outstanding, contribution vs cash dates, annual totals, unpaid exclusion, consolidated transfer exclusion, programme detail and attendance options')
  styles=''.join(t.decode() for t in BeautifulSoup(unit,'html.parser').find_all('style'))
