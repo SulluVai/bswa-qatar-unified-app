@@ -30,3 +30,9 @@ Thumbs.db
 
 # Generated exact-content limited release staging; never commit staged files.
 /v37-release-stage/
+
+# Package B review stage and private recovery/audit artifacts.
+/v37-full-review-stage/
+*Recovery_Plan*.json
+*Historical_Finance_Batch*.json
+*Historical_Finance_Manifest*.json
