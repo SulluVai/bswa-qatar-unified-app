@@ -1,0 +1,18 @@
+{
+  "projectId": "bswa-a739f",
+  "approval": "NOT-APPROVED",
+  "priorHostingRelease": "REPLACE",
+  "ownerApproval": false,
+  "emptyCatalogueAccepted": false,
+  "textOnlyAccepted": false,
+  "historicalAuditDeferred": false,
+  "noProductionRestore": false,
+  "rc1LocalAcceptance": false,
+  "cloudRiskAccepted": false,
+  "backupsReviewed": false,
+  "priorRulesCopiedFromConsole": false,
+  "rollbackReleaseConfirmed": false,
+  "maintenanceAndWriteFreezeConfirmed": false,
+  "productionProjectAndIndexesReviewed": false,
+  "automaticDeployDisabled": false
+}

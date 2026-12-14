@@ -1,0 +1,7 @@
+{
+  "developer/v37-library-template.html": "d12fb3a1442dd3e54d849bc12693f0e80fe2d05580c2d5d035a45580b3ce61b7",
+  "firebase.json": "9c6e98c4e732945896ad0a5da5dfcc8df045d51378eff073878381a8588055d8",
+  "firebase.local.json": "91b10fe9702cf8e76e6d15537aa41904ef4632620cd813f569c150feed27b818",
+  "tools/block-v37-development-deploy.cjs": "07a1db8ebc3d200f78870a14b10bfacdb093081af5fca42e80f2fc1e5db44ca4",
+  "tools/v37-full-review-manifest.json": "7aecfb0698348c663fa391286c3d00db6d1fb340e7679c960ce71c2304f3b78d"
+}

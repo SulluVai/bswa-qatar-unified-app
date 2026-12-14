@@ -36,3 +36,10 @@ Thumbs.db
 *Recovery_Plan*.json
 *Historical_Finance_Batch*.json
 *Historical_Finance_Manifest*.json
+
+# Generated full RC1 candidate (not approved for deployment).
+/v37-rc1-full-stage/
+
+# Final release outputs and temporary local emulator config.
+/v37-final-release-stage/
+/firebase.rc1-local.json
