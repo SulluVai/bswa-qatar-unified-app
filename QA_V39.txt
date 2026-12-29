@@ -1,0 +1,4 @@
+V39 source snapshot (includes Preparation Fix 01).
+Original candidate packaging: 23 PASS static/pure-core/VM/regression lines; 77 exact public assets, 61 unchanged V38 assets. Generated QA_V39_NODE.log omitted from GitHub source.
+User-supplied Windows PowerShell logs on 29 December 2026 report PASS all mandatory emulator and real-browser tests, production preparation, Firestore and Hosting deployment (77 files). No private QA receipt or backup included. Live functionality and data are not independently verified by this archive.
+Run node tools/v39-check.cjs to verify the exact snapshot locally.

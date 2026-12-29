@@ -1,7 +1,7 @@
 import {doc,collection,where,getDocFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import {receiptKey,parseReceiptKey,receiptSnapshot} from './v37-receipt-core.mjs';
 import {readPaged} from './v37-paged-read.mjs';
-export function receiptSession(){const c=window.BSWACloud,uid=c?.getUser?.(),a=c?.getAccount?.();if(!['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)||!window.BSWA_USE_EMULATORS||new URLSearchParams(location.search).get('emulator')!=='1'||!uid||c.getAuth()?.currentUser?.uid!==uid||a?.uid!==uid||!navigator.onLine||!c.maintenanceReady?.()||c.maintenance?.().allLocked||c.maintenance?.().financeLocked)throw Error('Online registered emulator account and unlocked finance required.');return {uid,db:c.getDatabase(),personId:a.personId||''};}
+export function receiptSession(){const c=window.BSWACloud,uid=c?.getUser?.(),a=c?.getAccount?.();if(!window.BSWA37CloudEnabled()||!uid||c.getAuth()?.currentUser?.uid!==uid||a?.uid!==uid||!navigator.onLine||!c.maintenanceReady?.()||c.maintenance?.().allLocked||c.maintenance?.().financeLocked)throw Error('Online registered account and unlocked finance required.');return {uid,db:c.getDatabase(),personId:a.personId||''};}
 const same=s=>{if(receiptSession().uid!==s.uid)throw Error('Account changed. Reopen receipt.');};
 const ref=(s,id,event)=>doc(s.db,'v37ReceiptConfirmations',id,'versions',event);
 const txref=(s,id)=>doc(s.db,'financeV33Transactions',id);

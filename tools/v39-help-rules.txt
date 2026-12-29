@@ -1,0 +1,29 @@
+
+    // V39 enhanced help: separate collection protects role-scoped articles without altering legacy public articles.
+    function v39HelpShape(d) {
+      return d.keys().hasOnly(['category','audience','status','order','titleBn','titleEn','bodyBn','bodyEn','videos','links','images','revision','updatedAt'])
+        && d.keys().size()==13 && d.category in ['getting-started','account','personal','unit','finance','calendar','library','reports','admin','backup','troubleshooting']
+        && d.audience in ['all','member','manager','admin'] && d.status in ['draft','published','archived']
+        && d.order is int && d.order>=-10000 && d.order<=10000
+        && d.titleBn is string && d.titleBn.size()>0 && d.titleBn.size()<=180
+        && d.titleEn is string && d.titleEn.size()>0 && d.titleEn.size()<=180
+        && d.bodyBn is string && d.bodyBn.size()>0 && d.bodyBn.size()<=8000
+        && d.bodyEn is string && d.bodyEn.size()>0 && d.bodyEn.size()<=8000
+        && d.videos is list && d.videos.size()<=8 && d.links is list && d.links.size()<=8 && d.images is list && d.images.size()<=8
+        && d.revision is int && d.revision>=1 && d.updatedAt==request.time;
+    }
+    function v39HelpBound(id,d) {
+      let rev=string(d.revision);
+      return getAfter(/databases/$(database)/documents/v39HelpArticles/$(id)/versions/$(rev)).data=={'snapshot':d,'actorUid':request.auth.uid};
+    }
+    match /v39HelpArticles/{id} {
+      allow get,list: if admin() || resource.data.status=='published' && (resource.data.audience=='all' || resource.data.audience=='member' && v37SupportAccount() || resource.data.audience=='manager' && v37Manager());
+      allow create: if admin() && v37LibraryUnlocked() && v39HelpShape(request.resource.data) && request.resource.data.revision==1 && v39HelpBound(id,request.resource.data);
+      allow update: if admin() && v37LibraryUnlocked() && v39HelpShape(request.resource.data) && request.resource.data.revision==resource.data.revision+1 && v39HelpBound(id,request.resource.data);
+      allow delete: if false;
+    }
+    match /v39HelpArticles/{id}/versions/{rev} {
+      allow get,list: if admin();
+      allow create: if admin() && v37LibraryUnlocked() && v37HelpHistoryWrite(/databases/$(database)/documents/v39HelpArticles/$(id),rev);
+      allow update,delete: if false;
+    }

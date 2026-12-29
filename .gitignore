@@ -43,3 +43,15 @@ Thumbs.db
 # Final release outputs and temporary local emulator config.
 /v37-final-release-stage/
 /firebase.rc1-local.json
+
+# V38 private release evidence and generated production staging
+/private/
+v38-final-release-stage/
+node_modules/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+/v39-final-release-stage/
+/private/
+*Personal_Reports*

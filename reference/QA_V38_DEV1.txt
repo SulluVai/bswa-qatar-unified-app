@@ -1,0 +1,6 @@
+PASS finance core: multi-approver, self-approval, role denial, edits, approval identity, rejection/resubmission, payment, deletion history, notifications, transfer projection, receipt floors
+PASS V34 maintenance transitions, reset gates, immutable source, archive, deactivation, transfer history and dependency blockers
+PASS V35 exact expense exemption, no approver notification, protected ordinary expense, correction and paired ledger
+PASS V38 personal schema migration, validation, owner-bound backups, privacy filter, exact Unicode editions, publication revision and stable syllabus linking
+PASS integrated frame initialization, legacy migration, synthetic cloud catalogue, syllabus manual/automatic progress, chapter coverage and account-bound local storage; no DOM/browser test
+PASS V38 checkpoint: 66 original assets inventoried; 61 byte-identical, 5 intentional changes, 4 additions; exact narrow rules diff, empty book seed, both deployment locks. No Firebase contacted.

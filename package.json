@@ -1,0 +1,8 @@
+{
+  "name": "bswa-qatar-v39-release-qa",
+  "version": "39.0.0-rc.1",
+  "private": true,
+  "scripts": {
+    "check": "node tools/v39-check.cjs"
+  }
+}

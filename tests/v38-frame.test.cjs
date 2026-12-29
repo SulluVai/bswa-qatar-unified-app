@@ -1,0 +1,21 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),path=require('path');
+const html=fs.readFileSync(path.resolve(__dirname,'../public/v37-library.html'),'utf8');
+assert.equal(html.match(/<script[^>]*id="library-data"[^>]*>([\s\S]*?)<\/script>/)[1].trim(),'[]');
+const script=html.match(/<script>\s*\(\(\)=>\{'use strict';[\s\S]*?<\/script>/)[0].slice(8,-9);
+let owner='reader',failed=false;const mem=new Map([['bswa_v37_dev2_library_reader',JSON.stringify({favorites:['existing'],readProgress:{existing:{percent:.4,updated:1}},requests:[{title:'do not migrate'}]})]]);
+const wnd={addEventListener(){}},document={documentElement:{lang:'bn'},addEventListener(){},querySelector:()=>null};
+const parent={document:{documentElement:{lang:'bn'}},BSWA37CloudEnabled:()=>true,BSWA37Library:{scope:()=>owner,signedIn:()=>true},BSWA37Search:{match:()=>true}};
+class Audio{addEventListener(){}pause(){}}
+const ctx={document,window:wnd,parent,Audio,localStorage:{getItem:k=>mem.get(k)??null,setItem(k,v){if(failed)throw Error('Storage');mem.set(k,v)}},console,setTimeout,clearTimeout,structuredClone,URL,crypto:require('crypto').webcrypto};
+vm.createContext(ctx);
+const patched=script.replace(/render\(\);v39RecordRoute\(\);void refreshCatalogue\(\);\s*\}\)\(\);\s*$/, "window.test={state:()=>st,books,save,ownerValid,fullSyllabuses,sylItem,sourceOptions,fullChapterRanges,fullFingerprint,fullChapterProgress,setCatalogue:x=>{cloudCatalogue=x},setText:x=>{cloudText=x}};})();");
+assert.notEqual(patched,script);vm.runInContext(patched,ctx);
+const t=wnd.test;assert.equal(t.books().length,0);assert.equal(t.state().readProgress.existing.percent,.4);assert.equal(t.state().requests,undefined);assert.equal(t.save(),true);assert(mem.has('bswa_v38_library_reader'));assert(!mem.get('bswa_v38_library_reader').includes('do not migrate'));
+const book={id:'existing',title:'Synthetic',legacyRevision:1,hasText:true,content:'',sourceIncomplete:false};const item={id:'item',title:'Synthetic',bookId:'existing'};
+t.setCatalogue({books:[book],syllabuses:[{id:'s',sections:[{id:'g',items:[item]}]}]});
+assert.equal(t.books().length,1);assert.equal(t.sourceOptions(book)[0],'text');assert.equal(t.sylItem({id:'s'},item).digital,40);const alt={...book,id:'second'};t.setCatalogue({books:[book,alt],syllabuses:[]});t.state().readProgress.second={percent:.75,updated:1};assert.equal(t.sylItem({id:'s'},{...item,alternativeBookIds:['second']}).digital,75);
+t.state().syllabusDone['s|item']=true;assert.equal(t.sylItem({id:'s'},item).p,100);
+const b={...book,content:'# One\n\nFirst\n\nSecond\n\n# Two\n\nThird'};
+assert.equal(t.fullChapterRanges(b)[0].end,3);t.state().chapterSeen.existing={fingerprint:t.fullFingerprint(b.content),indices:[0,1]};assert.equal(t.fullChapterProgress(b,'p0'),67);
+t.setText({id:'existing',rev:1,text:b.content});assert.equal(t.books()[0].content,b.content);assert(t.save());assert(!mem.get('bswa_v38_library_reader').includes('# One'));owner='other';assert.equal(t.ownerValid(),false);assert.equal(t.save(),false);assert(!mem.has('bswa_v38_library_other'));
+console.log('PASS integrated frame initialization, legacy migration, synthetic cloud catalogue, syllabus manual/automatic progress, chapter coverage and account-bound local storage; no DOM/browser test');

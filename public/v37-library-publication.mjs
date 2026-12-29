@@ -1,7 +1,7 @@
 import {doc,collection,query,where,limit,getDocsFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import {readPaged} from './v37-paged-read.mjs';
 import {syllabusPublicationDetails} from './v37-syllabus-core.mjs';
-function env(){const c=window.BSWACloud;if(!['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)||!window.BSWA_USE_EMULATORS||new URLSearchParams(location.search).get('emulator')!=='1'||!c?.getDatabase?.()||!navigator.onLine)throw Error('Local emulator connection required.');return c;}
+function env(){const c=window.BSWACloud;if(!window.BSWA37CloudEnabled()||!c?.getDatabase?.()||!navigator.onLine)throw Error('Online cloud connection required.');return c;}
 function adminSession(){const c=env(),a=c.getAccount?.(),uid=c.getUser?.();if(!uid||c.getAuth()?.currentUser?.uid!==uid||a?.uid!==uid||a?.role!=='admin'||!c.maintenanceReady?.()||c.maintenance?.().allLocked)throw Error('Administrator and unlocked maintenance required.');return {uid,db:c.getDatabase()};}
 function same(s){if(adminSession().uid!==s.uid)throw Error('Account changed.');}
 export async function listPublishedLibrary(){const c=env();return readPaged(collection(c.getDatabase(),'v37LibraryPublished'),[where('status','==','published')]);}

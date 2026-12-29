@@ -41,7 +41,7 @@ async function backup(){const {db,uid}=cloud();if(busy)return;busy=true;
   for(const a of accounts){const u=a.data.uid||a.path.split('/')[1];paths.push('personalData/'+u+'/items','notifications/'+u+'/items');if(hasFinance)paths.push('financeV33NotificationReads/'+u+'/items')}
   const docs=[...accounts];for(const p of paths){docs.push(...await readCollection(db,p))}
   for(const a of docs.filter(x=>/^reportShares\/[^/]+$/.test(x.path)))docs.push(...await readCollection(db,a.path+'/comments'));
-  if(extended)for(const a of docs.filter(x=>/^(v37HelpArticles|v37SupportTickets)\/[^/]+$/.test(x.path)))docs.push(...await readCollection(db,a.path+'/versions'));
+  if(extended)for(const a of docs.filter(x=>/^(v39HelpArticles|v37HelpArticles|v37SupportTickets)\/[^/]+$/.test(x.path)))docs.push(...await readCollection(db,a.path+'/versions'));
   if(extended)for(const a of docs.filter(x=>/^v37SupportTickets\/[^/]+$/.test(x.path)))docs.push(...await readCollection(db,a.path+'/attachments'));
   // Current confirmations only; never broaden receipt list or personal-library permissions.
   const epoch=docs.find(x=>x.path==='configuration/v34Maintenance')?.data?.financeEpoch||'';

@@ -2,8 +2,8 @@ import {cleanAttachment} from './v37-attachment-core.mjs';
 import {doc,collection,query,where,limit,getDocFromServer,getDocsFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import {readPaged} from './v37-paged-read.mjs';
 import {cleanTicket,cleanResponse,cleanArticle,nextRevision} from './v37-help-core.mjs';
-function local(){if(!['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)||!window.BSWA_USE_EMULATORS||new URLSearchParams(location.search).get('emulator')!=='1'||!navigator.onLine)throw Error('Online local emulator required.');const c=window.BSWACloud,db=c?.getDatabase?.();if(!db)throw Error('Cloud not ready.');return {c,db};}
-function session(write=false){const {c,db}=local(),uid=c.getUser?.();if(!uid||c.getAuth()?.currentUser?.uid!==uid||c.getAccount?.()?.uid!==uid)throw Error('Registered emulator account required.');if(write&&(!c.maintenanceReady?.()||c.maintenance?.().allLocked))throw Error('Maintenance status not ready or locked.');return {uid,db};}
+function local(){if(!window.BSWA37CloudEnabled()||!navigator.onLine)throw Error('Online cloud required.');const c=window.BSWACloud,db=c?.getDatabase?.();if(!db)throw Error('Cloud not ready.');return {c,db};}
+function session(write=false){const {c,db}=local(),uid=c.getUser?.();if(!uid||c.getAuth()?.currentUser?.uid!==uid||c.getAccount?.()?.uid!==uid)throw Error('Registered account required.');if(write&&(!c.maintenanceReady?.()||c.maintenance?.().allLocked))throw Error('Maintenance status not ready or locked.');return {uid,db};}
 function same(s,write=false){if(session(write).uid!==s.uid)throw Error('Account changed. Reopen page.');}
 async function requireAdmin(s){const a=await getDocFromServer(doc(s.db,'accounts',s.uid));same(s);if(!a.exists()||a.data().role!=='admin')throw Error('Administrator permission required.');}
 const records=s=>s.docs.map(x=>({id:x.id,...x.data()}));

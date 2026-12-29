@@ -1,0 +1,7 @@
+import {doc,getDocFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import {encodePersonalLibrary,readPersonalDocument,nextLibraryRevision} from './v38-personal-core.mjs';
+function session(){const c=window.BSWACloud,uid=c?.getUser?.(),auth=c?.getAuth?.(),a=c?.getAccount?.(),db=c?.getDatabase?.();if(!window.BSWA37CloudEnabled?.()||!uid||auth?.currentUser?.uid!==uid||a?.uid!==uid||!db||!navigator.onLine||!c.maintenanceReady?.()||c.maintenance?.().allLocked)throw Error('Registered online account and unlocked maintenance required.');return {uid,db,ref:doc(db,'v38LibraryPersonal',uid),legacy:doc(db,'v37LibraryPersonal',uid)};}
+function same(s){const t=session();if(t.uid!==s.uid||t.db!==s.db)throw Error('Account changed. Reopen the library.');}
+function read(snap){return readPersonalDocument(snap.exists()?snap.data():null);}
+export async function readLibraryCloud(){const s=session(),snap=await getDocFromServer(s.ref);same(s);if(snap.exists())return read(snap);const old=await getDocFromServer(s.legacy);same(s);return {revision:0,data:read(old).data};}
+export async function writeLibraryCloud(value,expectedRevision){const s=session(),payload=encodePersonalLibrary(value);const revision=await runTransaction(s.db,async tx=>{same(s);const old=read(await tx.get(s.ref));same(s);const revision=nextLibraryRevision(expectedRevision,old.revision);tx.set(s.ref,{schema:2,revision,payload,updatedAt:serverTimestamp()});return revision;});same(s);return revision;}

@@ -1,0 +1,6 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),{spawnSync}=require('child_process');const {root,sha,exact,manifestPath}=require('./v39-check.cjs');
+process.chdir(root);assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:8080');assert.equal(process.env.FIREBASE_AUTH_EMULATOR_HOST,'127.0.0.1:9099');if(process.env.GCLOUD_PROJECT)assert.equal(process.env.GCLOUD_PROJECT,'demo-bswa-v33');exact();
+const names=['tests/firebase-rules-v35.test.mjs','tests/run-v37-package-b-rules-tests.mjs','tests/firebase-rules-v38-personal.test.mjs','tests/firebase-rules-v38-library.test.mjs','tests/firebase-rules-v39-help.test.mjs','tests/v38-browser.test.cjs','tests/v38-browser-emulator.test.mjs'];
+const out=path.join(root,'private/v39-release');fs.mkdirSync(out,{recursive:true});fs.rmSync(path.join(out,'qa-pass.json'),{force:true});
+for(const test of names){console.log('Running '+test);const p=spawnSync(process.execPath,[test],{stdio:'inherit'});if(p.status!==0)throw Error('Release QA failed: '+test);}
+fs.writeFileSync(path.join(out,'qa-pass.json'),JSON.stringify({project:'demo-bswa-v33',manifestSha256:sha(fs.readFileSync(manifestPath)),time:new Date().toISOString(),tests:names},null,2));console.log('PASS all mandatory emulator and real browser tests; QA receipt saved.');

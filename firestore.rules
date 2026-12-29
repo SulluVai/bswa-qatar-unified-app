@@ -745,14 +745,16 @@ service cloud.firestore {
         && (!('syllabusDetails' in d) || (x.kind=='syllabus' && d.syllabusDetails==x.details));
     }
     match /v37LibraryPublished/{id} {
-      allow get,list: if admin() || resource.data.status=='published';
+      allow get,list: if v37Manager() || resource.data.status=='published';
       allow create: if admin() && v37LibraryUnlocked() && v37PublishedShape(request.resource.data)
         && request.resource.data.revision==1 && request.resource.data.status=='published' && v37PublishedSource(id,request.resource.data);
-      allow update: if admin() && v37LibraryUnlocked() && v37PublishedShape(request.resource.data)
+      allow update: if admin() && v37LibraryUnlocked() && !('v38' in resource.data) && v37PublishedShape(request.resource.data)
         && request.resource.data.revision==resource.data.revision+1
         && ((request.resource.data.status=='published' && v37PublishedSource(id,request.resource.data)
             && (!('syllabusDetails' in resource.data) || 'syllabusDetails' in request.resource.data))
           || (request.resource.data.status=='archived' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','revision','updatedAt'])));
+      allow create: if admin() && v37LibraryUnlocked() && v38PublicShape(request.resource.data) && request.resource.data.revision==1 && v38PublishSource(id,request.resource.data) && v38Audit(id,request.resource.data,'publish');
+      allow update: if v37Manager() && v37LibraryUnlocked() && v38PublicShape(request.resource.data) && request.resource.data.revision==resource.data.revision+1 && v38Transition(id,resource.data,request.resource.data);
       allow delete: if false;
     }
 
@@ -784,12 +786,12 @@ service cloud.firestore {
     // Registered readers can read only the currently published revision, not old editions.
     function v37BookCurrent(id,rev) {
       let p=get(/databases/$(database)/documents/v37LibraryPublished/$(id)).data;
-      return p.kind=='book' && p.status=='published' && p.rightsConfirmed==true && string(p.revision)==rev;
+      return p.kind=='book' && p.status=='published' && p.rightsConfirmed==true && string(p.get('v38',{'legacyRev':p.revision}).legacyRev)==rev;
     }
     match /v37BookContent/{id}/editions/{rev} {
-      allow get: if v37SupportAccount() && v37BookCurrent(id,rev);
+      allow get: if v37Manager() || (v37SupportAccount() && v37BookCurrent(id,rev));
       allow list: if false;
-      allow create: if admin() && v37LibraryUnlocked() && v37BookCurrent(id,rev)
+      allow create: if admin() && v37LibraryUnlocked() && v37BookCurrent(id,rev) && !('v38' in get(/databases/$(database)/documents/v37LibraryPublished/$(id)).data)
         && request.resource.data.keys().hasOnly(['revision','pageCount','rightsConfirmed','createdAt'])
         && request.resource.data.revision is int && string(request.resource.data.revision)==rev
         && request.resource.data.rightsConfirmed==true && request.resource.data.createdAt==request.time
@@ -797,9 +799,9 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/v37BookContent/$(id)/editions/$(rev)/pages/0).data.index==0;
       allow update,delete: if false;
       match /pages/{page} {
-        allow get: if v37SupportAccount() && v37BookCurrent(id,rev);
+        allow get: if v37Manager() || (v37SupportAccount() && v37BookCurrent(id,rev));
         allow list: if false;
-        allow create: if admin() && v37LibraryUnlocked() && v37BookCurrent(id,rev)
+        allow create: if admin() && v37LibraryUnlocked() && v37BookCurrent(id,rev) && !('v38' in get(/databases/$(database)/documents/v37LibraryPublished/$(id)).data)
           && !exists(/databases/$(database)/documents/v37BookContent/$(id)/editions/$(rev))
           && getAfter(/databases/$(database)/documents/v37BookContent/$(id)/editions/$(rev)).data.createdAt==request.time
           && request.resource.data.keys().hasOnly(['index','body']) && request.resource.data.index is int
@@ -808,6 +810,189 @@ service cloud.firestore {
           && request.resource.data.body is string && request.resource.data.body.size()>0 && request.resource.data.body.size()<=30000;
         allow update,delete: if false;
       }
+    }
+
+    // V38: private drafts, immutable verified client asset chunks, audit-bound catalogue.
+    function v38Id(x) { return x is string && x.matches('^[A-Za-z0-9_-]{1,100}$') && !(x in ['__proto__','constructor','prototype']); }
+    function v38Path(id) { return /databases/$(database)/documents/v37LibraryPublished/$(id); }
+    function v38AssetPath(id,gen) { return /databases/$(database)/documents/v38LibraryAssets/$(id)/editions/$(gen); }
+    function v38Formats(f) {
+      return f is map && f.keys().hasOnly(['text','cover','pdf','audio']) && f.keys().size()==4
+        && f.text is bool && f.cover is bool && f.pdf is bool && f.audio is bool;
+    }
+    function v38Envelope(a) {
+      return a is map && a.keys().hasOnly(['details','assetId','legacyRev','order','life','event','formats']) && a.keys().size()==7
+        && a.details is string && a.details.size()<=100000
+        && (a.assetId=='' || v38Id(a.assetId)) && a.legacyRev is int && a.legacyRev>=0
+        && a.order is int && a.order>=-1000000 && a.order<=1000000
+        && a.life in ['draft','published','hidden','trash','purged'] && v38Id(a.event) && v38Formats(a.formats);
+    }
+    function v38AssetReady(id,a) {
+      let m=get(v38AssetPath(id,a.assetId)).data;
+      return m.sealed==true && a.formats.cover==(m.kinds.cover.count>0) && a.formats.pdf==(m.kinds.pdf.count>0)
+        && a.formats.audio==(m.kinds.audio.count>0) && a.formats.text==(a.legacyRev>0 || m.kinds.text.count>0)
+        && (a.legacyRev==0 || m.kinds.text.count==0);
+    }
+    function v38Sources(id,a) {
+      return (a.assetId=='' && a.formats.text==(a.legacyRev>0) && !a.formats.cover && !a.formats.pdf && !a.formats.audio)
+        || (a.assetId!='' && v38AssetReady(id,a));
+    }
+    function v38Audit(id,d,action) {
+      let p=/databases/$(database)/documents/v38LibraryHistory/$(id)/events/$(d.v38.event);
+      let e=getAfter(p).data;
+      return !exists(p) && e.actor==request.auth.uid && e.at==request.time && e.action==action && e.revision==d.revision;
+    }
+    function v38DraftShape(id,d) {
+      return v38Id(id) && d.keys().hasOnly(['kind','title','author','category','revision','updatedBy','updatedAt','v38'])
+        && d.keys().size()==8 && d.kind in ['book','syllabus'] && d.title is string && d.title.size()>0 && d.title.size()<=240
+        && d.author is string && d.author.size()<=240 && d.category is string && d.category.size()<=120
+        && d.revision is int && d.revision>=1 && d.updatedBy==request.auth.uid && d.updatedAt==request.time
+        && v38Envelope(d.v38) && d.v38.life in ['draft','trash','purged'] && v38Sources(id,d.v38);
+    }
+    function v38NotPurged(id) {
+      return !exists(v38Path(id)) || get(v38Path(id)).data.get('v38',{'life':'published'}).life!='purged';
+    }
+    match /v38LibraryDrafts/{id} {
+      allow get,list: if v37Manager();
+      allow create: if v37Manager() && v37LibraryUnlocked() && v38NotPurged(id) && v38DraftShape(id,request.resource.data)
+        && request.resource.data.revision==1 && request.resource.data.v38.life=='draft' && v38Audit(id,request.resource.data,'draft');
+      allow update: if v37Manager() && v37LibraryUnlocked() && v38NotPurged(id) && v38DraftShape(id,request.resource.data)
+        && request.resource.data.kind==resource.data.kind && request.resource.data.revision==resource.data.revision+1
+        && resource.data.v38.life!='purged' && (request.resource.data.v38.life=='draft' || admin())
+        && (request.resource.data.v38.life!='purged' || resource.data.v38.life=='trash' && !exists(v38Path(id)) && request.resource.data.v38.diff(resource.data.v38).affectedKeys().hasOnly(['life','event'])) && v38Audit(id,request.resource.data,'draft');
+      allow delete: if false;
+    }
+    function v38PublicShape(d) {
+      return d.keys().hasOnly(['kind','title','author','category','draftRevision','revision','status','rightsConfirmed','updatedAt','syllabusDetails','v38'])
+        && d.keys().hasAll(['kind','title','author','category','draftRevision','revision','status','rightsConfirmed','updatedAt','v38'])
+        && d.kind in ['book','syllabus'] && d.title is string && d.title.size()>0 && d.title.size()<=240
+        && d.author is string && d.author.size()<=240 && d.category is string && d.category.size()<=120
+        && d.revision is int && d.revision>=1 && d.draftRevision is int && d.draftRevision>=1
+        && v38Envelope(d.v38) && d.v38.life!='draft' && d.rightsConfirmed==true && d.updatedAt==request.time
+        && ((d.status=='published' && d.v38.life=='published') || (d.status=='archived' && d.v38.life in ['hidden','trash','purged']))
+        && (!('syllabusDetails' in d) || (d.kind=='syllabus' && d.syllabusDetails is string && d.syllabusDetails.size()<=8000));
+    }
+    function v38LegacyPointer(id,d) {
+      let p=get(v38Path(id)).data;
+      let rev=string(d.v38.legacyRev);
+      return d.v38.legacyRev>0 && d.kind=='book' && exists(v38Path(id))
+        && d.v38.legacyRev==p.get('v38',{'legacyRev':p.status=='published'?p.revision:p.revision-1}).legacyRev
+        && exists(/databases/$(database)/documents/v37BookContent/$(id)/editions/$(rev));
+    }
+    function v38PublishSource(id,d) {
+      let s=get(/databases/$(database)/documents/v38LibraryDrafts/$(id)).data;
+      return d.status=='published' && d.v38.life=='published' && s.v38.life=='draft'
+        && d.draftRevision==s.revision && d.kind==s.kind && d.title==s.title && d.author==s.author && d.category==s.category
+        && d.v38.diff(s.v38).affectedKeys().hasOnly(['life','event','order'])
+        && v38Sources(id,d.v38) && (d.v38.legacyRev==0 || v38LegacyPointer(id,d));
+    }
+    function v38OldEnvelope(p) {
+      return p.get('v38',{'details':'','assetId':'','legacyRev':p.kind=='book'?(p.status=='published'?p.revision:p.revision-1):0,
+        'order':0,'life':p.status=='published'?'published':'hidden','event':'legacy',
+        'formats':{'text':p.kind=='book','cover':false,'pdf':false,'audio':false}});
+    }
+    function v38Transition(id,p,d) {
+      let old=v38OldEnvelope(p);
+      let now=d.v38;
+      return p.kind==d.kind && old.life!='purged'
+        && ((admin() && old.life in ['published','hidden'] && v38PublishSource(id,d) && v38Audit(id,d,'publish'))
+          || (d.diff(p).affectedKeys().hasOnly(['v38','status','revision','updatedAt'])
+            && now.diff(old).affectedKeys().hasOnly(['life','event','order'])
+            && ((old.life==now.life && old.life in ['published','hidden'] && d.status==p.status && v38Audit(id,d,'reorder'))
+              || (old.life=='published' && now.life=='hidden' && now.order==old.order && v38Audit(id,d,'hide'))
+              || (admin() && now.order==old.order && ((old.life=='hidden' && now.life=='published' && v38Audit(id,d,'show'))
+                || (old.life in ['published','hidden'] && now.life=='trash' && v38Audit(id,d,'trash'))
+                || (old.life=='trash' && now.life=='hidden' && v38Audit(id,d,'restore'))
+                || (old.life=='trash' && now.life=='purged' && v38Audit(id,d,'purge'))))))); 
+    }
+    match /v38LibraryHistory/{id}/events/{event} {
+      allow get,list: if v37Manager();
+      allow create: if v37Manager() && v37LibraryUnlocked() && v38Id(id) && v38Id(event)
+        && request.resource.data.keys().hasOnly(['actor','at','action','revision']) && request.resource.data.keys().size()==4
+        && request.resource.data.actor==request.auth.uid && request.resource.data.at==request.time
+        && request.resource.data.action in ['draft','publish','reorder','hide','show','trash','restore','purge']
+        && request.resource.data.revision is int && request.resource.data.revision>=1
+        && ((request.resource.data.action=='draft' && getAfter(/databases/$(database)/documents/v38LibraryDrafts/$(id)).data.v38.event==event
+          && getAfter(/databases/$(database)/documents/v38LibraryDrafts/$(id)).data.revision==request.resource.data.revision
+          && getAfter(/databases/$(database)/documents/v38LibraryDrafts/$(id)).data.updatedAt==request.time)
+          || (request.resource.data.action!='draft' && getAfter(v38Path(id)).data.v38.event==event
+            && getAfter(v38Path(id)).data.revision==request.resource.data.revision && getAfter(v38Path(id)).data.updatedAt==request.time));
+      allow update,delete: if false;
+    }
+    function v38Descriptor(x) {
+      return x is map && x.keys().hasOnly(['count','length','sha']) && x.keys().size()==3
+        && x.count is int && x.count>=0 && x.count<=30 && x.length is int && x.length>=0 && x.length<=2800000
+        && x.sha is string && x.sha.matches('^[a-f0-9]{64}$');
+    }
+    function v38Manifest(d) {
+      return d.keys().hasOnly(['owner','sealed','kinds','createdAt']) && d.keys().size()==4 && d.owner==request.auth.uid
+        && d.sealed==false && d.createdAt==request.time && d.kinds.keys().hasOnly(['text','cover','pdf','audio']) && d.kinds.keys().size()==4
+        && v38Descriptor(d.kinds.text) && v38Descriptor(d.kinds.cover) && v38Descriptor(d.kinds.pdf) && v38Descriptor(d.kinds.audio);
+    }
+    function v38AssetPublic(id,gen) {
+      let p=get(v38Path(id)).data;
+      return p.kind=='book' && p.status=='published' && p.rightsConfirmed==true && p.get('v38',{'assetId':''}).assetId==gen;
+    }
+    match /v38LibraryAssets/{id}/editions/{gen} {
+      allow get: if v37Manager() || v38AssetPublic(id,gen);
+      allow list: if false;
+      allow create: if v37Manager() && v37LibraryUnlocked() && v38Id(id) && v38Id(gen) && v38NotPurged(id) && v38Manifest(request.resource.data);
+      allow update: if v37Manager() && v37LibraryUnlocked() && resource.data.owner==request.auth.uid && resource.data.sealed==false
+        && request.resource.data.sealed==true && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sealed']);
+      allow delete: if false;
+      match /chunks/{chunk} {
+        allow get: if v37Manager() || (v38AssetPublic(id,gen) && (resource.data.kind=='cover' || v37SupportAccount()));
+        allow list: if false;
+        allow create: if v37Manager() && v37LibraryUnlocked() && get(v38AssetPath(id,gen)).data.owner==request.auth.uid
+          && get(v38AssetPath(id,gen)).data.sealed==false && request.resource.data.keys().hasOnly(['kind','index','body'])
+          && request.resource.data.keys().size()==3 && request.resource.data.kind in ['text','cover','pdf','audio']
+          && request.resource.data.index is int && request.resource.data.index>=0
+          && request.resource.data.index<get(v38AssetPath(id,gen)).data.kinds[request.resource.data.kind].count
+          && chunk==request.resource.data.kind+'-'+string(request.resource.data.index)
+          && request.resource.data.body is string && request.resource.data.body.size()>0 && request.resource.data.body.size()<=100000;
+        allow update,delete: if false;
+      }
+    }
+    // Separate V38 personal state: never overwrite V37 owner's rollback-compatible state.
+    match /v38LibraryPersonal/{uid} {
+      allow get: if v37LibraryOwner(uid);
+      allow list: if false;
+      allow create: if v37LibraryOwner(uid) && v37LibraryUnlocked() && request.resource.data.revision==1 && v38PersonalShape(request.resource.data);
+      allow update: if v37LibraryOwner(uid) && v37LibraryUnlocked() && request.resource.data.revision==resource.data.revision+1 && v38PersonalShape(request.resource.data);
+      allow delete: if false;
+    }
+    function v38PersonalShape(d) {
+      return d.keys().hasOnly(['schema','revision','payload','updatedAt']) && d.keys().size()==4 && d.schema==2 && d.revision is int && d.payload is string && d.payload.size()<=240000 && d.updatedAt==request.time;
+    }
+
+
+    // V39 enhanced help: separate collection protects role-scoped articles without altering legacy public articles.
+    function v39HelpShape(d) {
+      return d.keys().hasOnly(['category','audience','status','order','titleBn','titleEn','bodyBn','bodyEn','videos','links','images','revision','updatedAt'])
+        && d.keys().size()==13 && d.category in ['getting-started','account','personal','unit','finance','calendar','library','reports','admin','backup','troubleshooting']
+        && d.audience in ['all','member','manager','admin'] && d.status in ['draft','published','archived']
+        && d.order is int && d.order>=-10000 && d.order<=10000
+        && d.titleBn is string && d.titleBn.size()>0 && d.titleBn.size()<=180
+        && d.titleEn is string && d.titleEn.size()>0 && d.titleEn.size()<=180
+        && d.bodyBn is string && d.bodyBn.size()>0 && d.bodyBn.size()<=8000
+        && d.bodyEn is string && d.bodyEn.size()>0 && d.bodyEn.size()<=8000
+        && d.videos is list && d.videos.size()<=8 && d.links is list && d.links.size()<=8 && d.images is list && d.images.size()<=8
+        && d.revision is int && d.revision>=1 && d.updatedAt==request.time;
+    }
+    function v39HelpBound(id,d) {
+      let rev=string(d.revision);
+      return getAfter(/databases/$(database)/documents/v39HelpArticles/$(id)/versions/$(rev)).data=={'snapshot':d,'actorUid':request.auth.uid};
+    }
+    match /v39HelpArticles/{id} {
+      allow get,list: if admin() || resource.data.status=='published' && (resource.data.audience=='all' || resource.data.audience=='member' && v37SupportAccount() || resource.data.audience=='manager' && v37Manager());
+      allow create: if admin() && v37LibraryUnlocked() && v39HelpShape(request.resource.data) && request.resource.data.revision==1 && v39HelpBound(id,request.resource.data);
+      allow update: if admin() && v37LibraryUnlocked() && v39HelpShape(request.resource.data) && request.resource.data.revision==resource.data.revision+1 && v39HelpBound(id,request.resource.data);
+      allow delete: if false;
+    }
+    match /v39HelpArticles/{id}/versions/{rev} {
+      allow get,list: if admin();
+      allow create: if admin() && v37LibraryUnlocked() && v37HelpHistoryWrite(/databases/$(database)/documents/v39HelpArticles/$(id),rev);
+      allow update,delete: if false;
     }
 
     match /{document=**} { allow read, write: if false; }

@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {cleanDetails,cleanSections,parseImport,mergeImport,emptyFiles,duplicateOf,validId} from '../public/v38-library-core.mjs';
+import {article,youtube,link} from '../public/v39-help-core.mjs';
+const sample={id:'book1',title:'Test book',author:'QA',category:'literature',language:'en',content:'# Heading\n\nOriginal content.',sourceIncomplete:false,cover:'data:image/png;base64,iVBORw0KGgo=',pdfData:'data:application/pdf;base64,JVBERi0xLjQ='};
+const [old]=parseImport(JSON.stringify({books:[sample]}));
+const [next]=parseImport(JSON.stringify({books:[{...sample,id:'book2',title:'Test book!',content:'New content',cover:'',pdfData:''}]}));
+assert(validId('tafheem-quran'));assert.equal(duplicateOf(next.entry,[old.entry]).length,1);
+const selected=mergeImport(old.entry,old.files,next,['cover','pdf']);assert.equal(selected.entry.id,'book1');assert.equal(selected.files.cover,'');assert.equal(selected.files.pdf,'');assert.equal(selected.files.text,sample.content);
+assert.throws(()=>parseImport(JSON.stringify({...sample,language:'ur'})));
+assert.equal(cleanDetails({language:'ur'}).language,'ur');assert.equal(cleanDetails({textKey:'gasset1'}).textKey,'gasset1');
+const section=cleanSections([{id:'s',name:'Group',items:[{id:'r',title:'Either',bookId:'book1',alternativeBookIds:['book1','book2','book2']}]}]);assert.deepEqual(section[0].items[0].alternativeBookIds,['book2']);
+const v='https://youtu.be/abcdefghijk';assert.equal(youtube(v),'https://www.youtube.com/watch?v=abcdefghijk');for(const x of ['javascript:alert(1)','https://youtube.com.evil.example/watch?v=abcdefghijk','https://user@youtube.com/watch?v=abcdefghijk','https://youtu.be/foo'])assert.throws(()=>youtube(x));
+assert.throws(()=>link('javascript:alert(1)'));const help=article({category:'library',audience:'manager',status:'published',order:3,titleBn:'নমুনা',titleEn:'Test',bodyBn:'সহায়তা',bodyEn:'Help',videos:[v,v],links:[],images:[]});assert.equal(help.videos.length,1);assert.throws(()=>article({...help,audience:'everyone'}));
+console.log('PASS V39 independent media update, duplicate detection, legacy language compatibility, Tafheem ID, syllabus alternatives, article/video URL validation');

@@ -1,0 +1,8 @@
+{
+  "firestore": {
+    "rules": "v39-final-release-stage/firestore.rules",
+    "predeploy": [
+      "node tools/v39-release.cjs --predeploy-rules"
+    ]
+  }
+}
